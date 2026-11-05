@@ -67,7 +67,7 @@ section[id] {
   padding: 0 24px;
 }
 .section {
-  padding: 104px 0;
+  padding: 50px 0;
   overflow: hidden;
 }
 .on-paper {
@@ -118,7 +118,8 @@ section[id] {
   font-size: 0.9rem;
   transition:
     box-shadow 0.25s ease,
-    background 0.25s ease;
+    background 0.25s ease,
+    transform 0.2s ease-out;
   white-space: nowrap;
   border: 0;
 }
@@ -500,7 +501,7 @@ section[id] {
   }
 }
 .hero p.sub {
-  max-width: 520px;
+  /* max-width: 520px; */
   margin: 0 0 32px;
   opacity: 0;
   font-size: clamp(1rem, 2vw, 1.08rem);
@@ -525,9 +526,6 @@ section[id] {
     margin-left: auto;
     margin-right: auto;
   }
-  .hero-ctas {
-    justify-content: center;
-  }
 }
 @media (min-width: 768px) {
   .hero-grid {
@@ -539,9 +537,7 @@ section[id] {
     margin-left: auto;
     margin-right: auto;
   }
-  .hero-ctas {
-    justify-content: center;
-  }
+
 }
 .hero-stats {
   position: relative;
@@ -865,6 +861,7 @@ section[id] {
   position: relative;
   transition: transform 0.12s ease;
   will-change: transform;
+  cursor: pointer;
 }
 .milega-icon {
   font-size: 1.8rem;
@@ -877,6 +874,15 @@ section[id] {
 .milega-card p {
   font-size: 0.8rem;
   opacity: 0.65;
+}
+.milega-card:focus-visible {
+  outline: 2px solid var(--marigold);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .marquee-row:hover .marquee-track {
+    animation-play-state: paused;
+  }
 }
 .milega-brand {
   position: absolute;
@@ -1698,9 +1704,60 @@ footer {
     padding-right: 20px;
   }
   .section {
-    padding: 82px 0;
+    padding: 41 px 0;
   }
   .knectaa-modal-body {
     padding: 32px 24px !important;
   }
+}
+/* ---- Cursor-follow effect (glow + slight magnetic pull) ---- */
+.btn {
+  --mx: 50%;
+  --my: 50%;
+  --tx: 0px;
+  --ty: 0px;
+}
+
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    110px circle at var(--mx) var(--my),
+    var(--btn-glow, rgba(255, 255, 255, 0.35)),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.btn-ghost {
+  --btn-glow: rgba(255, 255, 255, 0.16);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn {
+    transform: translate(var(--tx), var(--ty));
+  }
+  .btn:hover::after {
+    opacity: 1;
+  }
+}
+.btn.btn-whatsapp {
+  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+  color: #fff;
+  border: 0;
+  box-shadow: 0 10px 26px rgba(37, 211, 102, 0.35);
+  --btn-glow: rgba(255, 255, 255, 0.3); /* cursor-follow glow */
+}
+
+.btn.btn-whatsapp:hover {
+  background: linear-gradient(135deg, #2be074 0%, #159a8a 100%);
+  box-shadow: 0 12px 30px rgba(37, 211, 102, 0.5);
+}
+
+.btn.btn-whatsapp svg {
+  flex-shrink: 0;
 }

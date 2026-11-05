@@ -1,9 +1,7 @@
-import {
-  IconCheck,
-  IconRotate,
-} from "@tabler/icons-react";
+import { IconCheck, IconRotate } from "@tabler/icons-react";
 import { useState } from "react";
 import { useLanguage } from "../../../localization";
+import { SectionTag } from "./SectionTag";
 
 type Props = {
   onStart: () => void;
@@ -56,38 +54,25 @@ export default function Pricing({ onStart }: Props) {
 
   const [annual, setAnnual] = useState(false);
 
-  const [flipped, setFlipped] = useState<
-    Record<string, boolean>
-  >({});
+  const [flipped, setFlipped] = useState<Record<string, boolean>>({});
 
   return (
-    <section
-      className="section on-paper"
-      id="pricing"
-    >
+    <section className="section on-paper" id="pricing">
       <div className="container">
         <div className="section-head reveal-3d">
-          <span className="tag">
-            {strings.pricingTag}
-          </span>
+          <SectionTag>{strings.pricingTag}</SectionTag>
 
           <h2>{strings.pricingTitle}</h2>
 
-          <p>
-            {strings.pricingDescription}
-          </p>
+          <p>{strings.pricingDescription}</p>
         </div>
 
         <div className="pricing-toggle">
           <span>{strings.monthly}</span>
 
           <button
-            className={`toggle-switch ${
-              annual ? "active" : ""
-            }`}
-            onClick={() =>
-              setAnnual((value) => !value)
-            }
+            className={`toggle-switch ${annual ? "active" : ""}`}
+            onClick={() => setAnnual((value) => !value)}
             role="switch"
             aria-checked={annual}
           >
@@ -95,21 +80,15 @@ export default function Pricing({ onStart }: Props) {
           </button>
 
           <span>
-            {strings.annual}{" "}
-            <span className="save-tag">
-              {strings.save20}
-            </span>
+            {strings.annual} <span className="save-tag">{strings.save20}</span>
           </span>
         </div>
 
         <div className="pricing-grid">
           {plans.map((plan) => {
-            const isFlipped =
-              !!flipped[plan.name];
+            const isFlipped = !!flipped[plan.name];
 
-            const price = annual
-              ? plan.annual
-              : plan.monthly;
+            const price = annual ? plan.annual : plan.monthly;
 
             return (
               <div
@@ -118,42 +97,27 @@ export default function Pricing({ onStart }: Props) {
                 } reveal-3d`}
                 key={plan.name}
               >
-                <div
-                  className={`flip-inner ${
-                    isFlipped ? "flipped" : ""
-                  }`}
-                >
+                <div className={`flip-inner ${isFlipped ? "flipped" : ""}`}>
                   {/* FRONT */}
                   <div className="flip-front">
                     {plan.featured && (
-                      <span className="price-badge">
-                        {strings.mostPopular}
-                      </span>
+                      <span className="price-badge">{strings.mostPopular}</span>
                     )}
 
                     <h3>{plan.name}</h3>
 
-                    <p className="price-tagline">
-                      {plan.tagline}
-                    </p>
+                    <p className="price-tagline">{plan.tagline}</p>
 
                     <div className="price-amount">
                       <span className="price-num">
-                        ₹
-                        {price.toLocaleString(
-                          "en-IN"
-                        )}
+                        ₹{price.toLocaleString("en-IN")}
                       </span>
 
-                      <span className="price-period">
-                        /month
-                      </span>
+                      <span className="price-period">/month</span>
                     </div>
 
                     <p className="price-billed">
-                      {annual
-                        ? strings.billedAnnually
-                        : "\u00A0"}
+                      {annual ? strings.billedAnnually : "\u00A0"}
                     </p>
 
                     <button
@@ -174,8 +138,7 @@ export default function Pricing({ onStart }: Props) {
                   {/* BACK */}
                   <div className="flip-back">
                     <h4>
-                      {plan.name}{" "}
-                      {strings.planBenefits}
+                      {plan.name} {strings.planBenefits}
                     </h4>
 
                     <ul className="price-features">
@@ -189,14 +152,11 @@ export default function Pricing({ onStart }: Props) {
 
                     <button
                       className={`btn ${
-                        plan.featured
-                          ? "btn-primary"
-                          : "btn-outline"
+                        plan.featured ? "btn-primary" : "btn-outline"
                       } btn-block`}
                       onClick={onStart}
                     >
-                      {plan.name}{" "}
-                      {strings.choosePlan}
+                      {plan.name} {strings.choosePlan}
                     </button>
 
                     <button

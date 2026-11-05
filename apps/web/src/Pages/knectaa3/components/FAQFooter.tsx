@@ -12,6 +12,8 @@ import {
 import { useState } from "react";
 import { useLanguage } from "../../../localization";
 import { Flex, List, Stack } from "@mantine/core";
+import { useCursorFollow } from "../../../hooks/useCursorFollow";
+import { SectionTag } from "./SectionTag";
 
 type Props = {
   onStart: () => void;
@@ -54,6 +56,7 @@ export default function FAQFooter({
   const { strings } = useLanguage();
   const [open, setOpen] = useState<number | null>(null);
   const [email, setEmail] = useState("");
+  const follow = useCursorFollow();
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,7 +68,8 @@ export default function FAQFooter({
       <section className="section on-paper-dim" id="faq">
         <div className="container">
           <div className="section-head reveal-3d">
-            <span className="tag">{strings.faqTag}</span>
+            <SectionTag>{strings.faqTag}</SectionTag>
+
             <h2>{strings.faqTitle}</h2>
           </div>
           <div className="faq-wrap reveal-3d">
@@ -74,6 +78,7 @@ export default function FAQFooter({
                 <button
                   className="faq-q"
                   onClick={() => setOpen(open === i ? null : i)}
+                  {...follow}
                 >
                   {q}
                   <IconPlus />
@@ -92,14 +97,15 @@ export default function FAQFooter({
           <h2>{strings.readyTitle}</h2>
           <p>{strings.readyDescription}</p>
           <div className="hero-ctas" style={{ justifyContent: "center" }}>
-            <button className="btn btn-primary" onClick={onStart}>
+            <button className="btn btn-primary" onClick={onStart} {...follow}>
               <span>⚡</span> {strings.freeDemo}
             </button>
             <a
               href="https://wa.me/910000000000?text=Hi!%20Mujhe%20Knectaa%20ke%20baare%20mein%20jaanna%20hai."
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-ghost"
+              className="btn btn-ghost btn-whatsapp"
+              {...follow}
             >
               <IconBrandWhatsapp /> {strings.whatsapp}
             </a>
@@ -121,6 +127,10 @@ export default function FAQFooter({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Instagram"
+                  style={{
+                    background:
+                      "radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%)",
+                  }}
                 >
                   <IconBrandInstagram />
                 </a>
@@ -129,6 +139,9 @@ export default function FAQFooter({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="WhatsApp"
+                  style={{
+                    background: "#25D366",
+                  }}
                 >
                   <IconBrandWhatsapp />
                 </a>
@@ -137,10 +150,19 @@ export default function FAQFooter({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="LinkedIn"
+                  style={{
+                    background: "#0A66C2",
+                  }}
                 >
                   <IconBrandLinkedin />
                 </a>
-                <a href="#" aria-label="Facebook">
+                <a
+                  href="#"
+                  aria-label="Facebook"
+                  style={{
+                    background: "#1877F2",
+                  }}
+                >
                   <IconBrandFacebook />
                 </a>
               </div>

@@ -14,6 +14,7 @@ import FAQFooter from "./components/FAQFooter";
 import { useLanguage } from "../../localization";
 import "./style.css";
 import Stories from "./components/Stories";
+import Pricing from "./components/Pricing";
 // import Pricing from "./components/Pricing";
 
 export default function Knectaa3() {
@@ -125,7 +126,7 @@ export default function Knectaa3() {
 
       {/* <StoriesPricing onStart={() => setModalOpen(true)} /> */}
       <Stories />
-      {/* <Pricing onStart={() => setModalOpen(true)} /> */}
+      <Pricing onStart={() => setModalOpen(true)} />
 
       <FAQFooter
         onStart={() => setModalOpen(true)}

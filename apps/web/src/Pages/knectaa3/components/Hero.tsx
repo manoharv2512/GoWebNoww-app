@@ -1,43 +1,73 @@
 import { Box, Flex } from "@mantine/core";
-import { IconBolt, IconBrandWhatsapp, IconCheck, IconChevronDown, IconCurrencyRupee, IconPoint, IconStar, IconWifi } from "@tabler/icons-react";
+import {
+  IconBolt,
+  IconBrandWhatsapp,
+  IconCheck,
+  IconChevronDown,
+  IconCurrencyRupee,
+  IconPoint,
+  IconStar,
+  IconWifi,
+} from "@tabler/icons-react";
 import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "../../../localization";
+import { useCursorFollow } from "../../../hooks/useCursorFollow";
 type Props = { onStart: () => void };
 
 const businessTypes = [
-  ["☕", "Café"], ["💇", "Salon"], ["🛒", "Kirana"], ["👗", "Boutique"],
-  ["🏋️", "Gym"], ["🧖", "Spa"], ["🍽️", "Restaurant"], ["🔧", "Repair Shop"],
-  ["💍", "Jewellery"], ["🏨", "Hotel"]
+  ["☕", "Café"],
+  ["💇", "Salon"],
+  ["🛒", "Kirana"],
+  ["👗", "Boutique"],
+  ["🏋️", "Gym"],
+  ["🧖", "Spa"],
+  ["🍽️", "Restaurant"],
+  ["🔧", "Repair Shop"],
+  ["💍", "Jewellery"],
+  ["🏨", "Hotel"],
 ];
 
 const phoneStates = [
   <div className="ps ps-website" key="website">
-    <div className="ps-browser-bar"><span/><span/><span/></div>
-    <div className="ps-hero-mini"><strong>Sunita Chaat Corner</strong><small>Order Now · Menu · Reviews</small></div>
-    <div className="ps-line"/><div className="ps-line short"/>
+    <div className="ps-browser-bar">
+      <span />
+      <span />
+      <span />
+    </div>
+    <div className="ps-hero-mini">
+      <strong>Sunita Chaat Corner</strong>
+      <small>Order Now · Menu · Reviews</small>
+    </div>
+    <div className="ps-line" />
+    <div className="ps-line short" />
   </div>,
   <div className="ps ps-payment" key="payment">
-    <div className="ps-check"><IconCheck/></div>
-    <strong>₹250 Paid</strong><small>via UPI · Knectaa Tap</small>
+    <div className="ps-check">
+      <IconCheck />
+    </div>
+    <strong>₹250 Paid</strong>
+    <small>via UPI · Knectaa Tap</small>
   </div>,
   <div className="ps ps-review" key="review">
     <div className="ps-stars">★★★★★</div>
-    <strong>Rate Your Visit</strong><small>Tap to leave a Google review</small>
+    <strong>Rate Your Visit</strong>
+    <small>Tap to leave a Google review</small>
   </div>,
   <div className="ps ps-whatsapp" key="whatsapp">
     <div className="ps-chat-bubble">Aapka order ready hai! 🎉</div>
     <small>Auto-sent via Knectaa</small>
-  </div>
+  </div>,
 ];
 
 export default function Hero({ onStart }: Props) {
   const [phoneIndex, setPhoneIndex] = useState(0);
   const { strings } = useLanguage();
+  const follow = useCursorFollow();
 
   useEffect(() => {
     const timer = window.setInterval(
-      () => setPhoneIndex(i => (i + 1) % phoneStates.length),
-      3200
+      () => setPhoneIndex((i) => (i + 1) % phoneStates.length),
+      3200,
     );
     return () => clearInterval(timer);
   }, []);
@@ -46,10 +76,12 @@ export default function Hero({ onStart }: Props) {
     () =>
       Array.from({ length: 6 }, (_, c) => {
         const offset = c % businessTypes.length;
-        const rotated = businessTypes.slice(offset).concat(businessTypes.slice(0, offset));
+        const rotated = businessTypes
+          .slice(offset)
+          .concat(businessTypes.slice(0, offset));
         return [...rotated, ...rotated];
       }),
-    []
+    [],
   );
 
   return (
@@ -61,12 +93,13 @@ export default function Hero({ onStart }: Props) {
               className="reel-track"
               style={{
                 animationDuration: `${16 + c * 3}s`,
-                animationName: c % 2 === 0 ? "reelScrollUp" : "reelScrollDown"
+                animationName: c % 2 === 0 ? "reelScrollUp" : "reelScrollDown",
               }}
             >
               {items.map(([icon, label], i) => (
                 <div className="reel-tile" key={`${c}-${i}`}>
-                  <div>{icon}</div><span>{label}</span>
+                  <div>{icon}</div>
+                  <span>{label}</span>
                 </div>
               ))}
             </div>
@@ -75,57 +108,117 @@ export default function Hero({ onStart }: Props) {
       </div>
       <div className="hero-scrim" />
 
-{/* Hero 1st - main Text */}
+      {/* Hero 1st - main Text */}
       <div className="hero-grid">
         <Box ta="left" className="hero-text">
-          <Flex p={8} style={{border: "1px solid white", borderRadius: 8, width: "fit-content", }}>
-            <IconPoint size={20} style={{ marginRight: 6, verticalAlign: "middle" }} />
-          <span className="tag on-dark">{strings.heroTag}</span>
+          <Flex
+            pos="relative"
+            align="center"
+            p={8}
+            style={{
+              border: "1px solid rgba(255,255,255,0.25)", // faint base ring
+              borderRadius: 8,
+              width: "fit-content",
+            }}
+          >
+            {/* keyframes + reduced-motion rule, scoped by class name */}
+            <style>{`
+    @keyframes tagOrbit {
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tag-orbit-light { animation: none !important; }
+    }
+  `}</style>
+
+            {/* Border-only layer: the mask cuts out the middle, leaving just a 1.5px ring */}
+            <span
+              aria-hidden
+              style={{
+                position: "absolute",
+                inset: -1,
+                borderRadius: 8,
+                padding: 1.5,
+                overflow: "hidden",
+                pointerEvents: "none",
+                WebkitMask:
+                  "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+                WebkitMaskComposite: "xor",
+                mask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+                maskComposite: "exclude",
+              }}
+            >
+              {/* Rotating comet: transparent tail, marigold body, white head */}
+              <span
+                className="tag-orbit-light"
+                style={{
+                  position: "absolute",
+                  top: "50%",
+                  left: "50%",
+                  width: "300%",
+                  aspectRatio: "1 / 1",
+                  transform: "translate(-50%, -50%)",
+                  background:
+                    "conic-gradient(from 0deg, transparent 0deg, transparent 240deg, rgba(245,166,35,0.85) 320deg, #ffffff 360deg)",
+                  animation: "tagOrbit 3.2s linear infinite",
+                }}
+              />
+            </span>
+
+            <IconPoint
+              size={20}
+              style={{ marginRight: 6, verticalAlign: "middle" }}
+            />
+            <span className="tag on-dark">{strings.heroTag}</span>
           </Flex>
           <h1 className="hero-title">
             <span className="line1">{strings.heroLine1}</span>
             <span className="line2">{strings.heroLine2}</span>
           </h1>
-          <p className="sub">
-            {strings.heroDescription}
-          </p>
+          <p className="sub">{strings.heroDescription}</p>
           <div className="hero-ctas">
-            <button className="btn btn-primary" onClick={onStart}>
-              <IconBolt/> {strings.freeDemo}
+            <button className="btn btn-primary" onClick={onStart} {...follow}>
+              <IconBolt /> {strings.freeDemo}
             </button>
             <a
               href="https://wa.me/919225193554?text=Hi!%20Mujhe%20Knectaa%20ke%20baare%20mein%20jaanna%20hai."
-              target="_blank" rel="noopener noreferrer" className="btn btn-ghost"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-ghost btn-whatsapp"
+              {...follow}
             >
-              <IconBrandWhatsapp/> {strings.whatsapp}
+              <IconBrandWhatsapp /> {strings.whatsapp}
             </a>
           </div>
         </Box>
 
         <div className="hero-stats">
-        {[
-          ["100+", "Dukaanein Judi"],
-          ["48hrs", "Mein setup ready"],
-          ["4.9★", "Average Rating"],
-          ["5K+", "Reviews Generated"]
-        ].map(([num, label]) => (
-          <div className="hero-stat" key={label}>
-            <span className="stat-num">{num}</span>
-            <span className="stat-label">{label}</span>
-          </div>
-        ))}
-      </div>
+          {[
+            ["100+", "Dukaanein Judi"],
+            ["48hrs", "Mein setup ready"],
+            ["4.9★", "Average Rating"],
+            ["5K+", "Reviews Generated"],
+          ].map(([num, label]) => (
+            <div className="hero-stat" key={label}>
+              <span className="stat-num">{num}</span>
+              <span className="stat-label">{label}</span>
+            </div>
+          ))}
+        </div>
 
         <div className="hero-visual">
           <div className="phone-cluster">
             <div className="phone-mockup">
               <div className="phone-frame">
-                <div className="phone-notch"/>
+                <div className="phone-notch" />
                 <div className="phone-screen" style={{ opacity: 1 }}>
                   {phoneStates[phoneIndex]}
                 </div>
               </div>
-              <div className="phone-tap-badge"><span className="mini-ripple"/><IconWifi/></div>
+              <div className="phone-tap-badge">
+                <span className="mini-ripple" />
+                <IconWifi />
+              </div>
               <div className="phone-dots">
                 {phoneStates.map((_, i) => (
                   <span
@@ -136,9 +229,15 @@ export default function Hero({ onStart }: Props) {
                 ))}
               </div>
             </div>
-            <div className="float-chip chip-1"><IconCurrencyRupee/> {strings.upiLive}</div>
-            <div className="float-chip chip-2"><IconStar/> {strings.rating}</div>
-            <div className="float-chip chip-3"><IconBrandWhatsapp/> {strings.autoReply}</div>
+            <div className="float-chip chip-1">
+              <IconCurrencyRupee /> {strings.upiLive}
+            </div>
+            <div className="float-chip chip-2">
+              <IconStar /> {strings.rating}
+            </div>
+            <div className="float-chip chip-3">
+              <IconBrandWhatsapp /> {strings.autoReply}
+            </div>
           </div>
         </div>
       </div>
@@ -158,7 +257,7 @@ export default function Hero({ onStart }: Props) {
       </div> */}
 
       <a href="#milega" className="scroll-cue" aria-label="Scroll down">
-        <IconChevronDown/>
+        <IconChevronDown />
       </a>
     </section>
   );
