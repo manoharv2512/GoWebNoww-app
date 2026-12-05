@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useState } from "react";
 import {
   Anchor,
   Badge,
@@ -18,6 +19,7 @@ import {
   MapPin,
   Phone,
   Star,
+  X,
 } from "lucide-react";
 
 import "./BurgharLovable.css";
@@ -33,6 +35,7 @@ import g4 from "../../../assets/burghar/gallery-4.jpg";
 import g5 from "../../../assets/burghar/gallery-5.jpg";
 import logo from "../../../assets/burghar/logo.png";
 import { IconRubberStamp } from "@tabler/icons-react";
+import QuickAccess from "../../../components/common/FloatingQuickAccessBtn/QuickAccess.jsx";
 
 /* -------------------------------------------------------------------------- */
 /* Data                                                                       */
@@ -540,6 +543,7 @@ function Menu() {
           </Title>
           <Box
             pos="relative"
+            w="100%"
             style={{
               zIndex: 10,
               overflow: "hidden",
@@ -792,10 +796,145 @@ function Footer() {
   );
 }
 
+type MenuCategory = "all" | "bestseller" | "spicy";
+
+const menuCategories: { id: MenuCategory; label: string }[] = [
+  { id: "all", label: "All Menu" },
+  { id: "bestseller", label: "Bestsellers" },
+  { id: "spicy", label: "Spicy" },
+];
+
+function MenuDrawer({
+  isOpen,
+  onClose,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+}) {
+  const [activeCategory, setActiveCategory] = useState<MenuCategory>("all");
+  const visibleItems = menu.filter(
+    (item) =>
+      activeCategory === "all" ||
+      item.tag?.toLowerCase() === activeCategory,
+  );
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [isOpen, onClose]);
+
+  return (
+    <>
+      <button
+        type="button"
+        className={`ds-menu-overlay${isOpen ? " is-open" : ""}`}
+        aria-label="Close menu"
+        tabIndex={isOpen ? 0 : -1}
+        onClick={onClose}
+      />
+      <aside
+        className={`ds-menu-drawer${isOpen ? " is-open" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ds-menu-title"
+        aria-hidden={!isOpen}
+        inert={!isOpen}
+      >
+        <header className="ds-menu-header">
+          <div>
+            <Text size="xs" tt="uppercase" c="var(--ds-ember)" lts="0.2em">
+              Downtown Smoothie
+            </Text>
+            <Title id="ds-menu-title" order={2} size="h2">
+              Our Menu
+            </Title>
+          </div>
+          <button
+            type="button"
+            className="ds-menu-close"
+            aria-label="Close menu"
+            onClick={onClose}
+          >
+            <X size={20} />
+          </button>
+        </header>
+
+        <div className="ds-menu-legend">
+          <Leaf size={15} aria-hidden="true" />
+          <span>100% vegetarian</span>
+          <span aria-hidden="true">·</span>
+          <span>Freshly made to order</span>
+        </div>
+
+        <div className="ds-menu-tabs" role="tablist" aria-label="Menu category">
+          {menuCategories.map(({ id, label }) => (
+            <button
+              key={id}
+              id={`ds-menu-tab-${id}`}
+              type="button"
+              role="tab"
+              aria-selected={activeCategory === id}
+              aria-controls="ds-menu-panel"
+              className="ds-menu-tab"
+              onClick={() => setActiveCategory(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div
+          id="ds-menu-panel"
+          className="ds-menu-body"
+          role="tabpanel"
+          aria-labelledby={`ds-menu-tab-${activeCategory}`}
+        >
+          <p className="ds-menu-note">
+            Multigrain pizzas with generous toppings and extra cheese.
+          </p>
+          {visibleItems.map((item) => (
+            <article className="ds-menu-item" key={item.name}>
+              <span className="ds-menu-dot" aria-hidden="true" />
+              <div className="ds-menu-item-info">
+                <h3>{item.name}</h3>
+                <p>{item.desc}</p>
+              </div>
+              {item.tag && (
+                <Badge
+                  color={item.tag === "Spicy" ? "orange" : "yellow"}
+                  variant="light"
+                  size="sm"
+                >
+                  {item.tag}
+                </Badge>
+              )}
+            </article>
+          ))}
+        </div>
+      </aside>
+    </>
+  );
+}
+
 /* -------------------------------------------------------------------------- */
 /* Page                                                                       */
 /* -------------------------------------------------------------------------- */
 export function DowntownSmoothie() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const closeMenu = useCallback(() => setIsMenuOpen(false), []);
+
   return (
     <Box component="main" className="burghar-page">
       <Hero />
@@ -804,6 +943,18 @@ export function DowntownSmoothie() {
       <Gallery />
       <Visit />
       <Footer />
+
+      <MenuDrawer isOpen={isMenuOpen} onClose={closeMenu} />
+
+      <QuickAccess
+        whatsapp="918793370701"
+        phone="+918793370701"
+        instagram="https://www.instagram.com/downtownsmoothey?igsh=NXlueHI1Z2t5cjhx"
+        onMenuClick={() => setIsMenuOpen(true)}
+        mainColor="#AE4530"
+        mainGradient="var(--ds-gradient-fire)"
+        mainActiveColor="#241F1A"
+      />
     </Box>
   );
 }
