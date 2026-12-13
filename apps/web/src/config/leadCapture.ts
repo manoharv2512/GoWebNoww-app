@@ -1,5 +1,5 @@
 export const LEAD_CAPTURE_WEB_APP_URL =
-  "https://script.google.com/macros/s/AKfycbyRi9CWD_I_ulg2ccv_D2CvBmRo4UjYmS-ejXwJoj7hpeIRrSZfMQlvYhyqyq-f7trg/exec";
+  "https://script.google.com/macros/s/AKfycbx5Fa8umn452S1YGT6gp8gfSNwMMmLM-0lacejXUQNGswJyWXvoeH9oicmTlIOzKWpO/exec";
 
 export const LEAD_CAPTURE_ADMINS = {
   Bunzaa: {
@@ -13,6 +13,10 @@ export const LEAD_CAPTURE_ADMINS = {
   DevanshSports: {
     adminKey: "DevanshSports",
     businessName: "Devansh Sports",
+  },
+  DowntownSmoothie: {
+    adminKey: "DowntownSmoothie",
+    businessName: "Downtown Smoothie",
   },
 } as const;
 

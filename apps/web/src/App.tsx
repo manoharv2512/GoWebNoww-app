@@ -9,7 +9,7 @@ const App = () => {
   const location = useLocation();
 
   const hideNavbar =
-    location.pathname.includes("/vc") || location.pathname === "/" || location.pathname.includes("/city-sports");
+    location.pathname.includes("/vc") || location.pathname === "/" || location.pathname.includes("/city-sports")  || location.pathname.includes("/downtown-smoothie");
 
   return (
     <Box textAlign="center">

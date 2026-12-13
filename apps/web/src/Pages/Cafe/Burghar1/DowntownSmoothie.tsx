@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import {
   Anchor,
   Badge,
@@ -17,10 +17,14 @@ import {
   Instagram,
   Leaf,
   MapPin,
+  Megaphone,
   Phone,
+  Sparkles,
   Star,
   X,
+  Zap,
 } from "lucide-react";
+import { Lottie } from "lottie-react";
 
 import "./BurgharLovable.css";
 import { useNavigate } from "react-router-dom";
@@ -36,6 +40,28 @@ import g5 from "../../../assets/burghar/gallery-5.jpg";
 import logo from "../../../assets/burghar/logo.png";
 import { IconRubberStamp } from "@tabler/icons-react";
 import QuickAccess from "../../../components/common/FloatingQuickAccessBtn/QuickAccess.jsx";
+import { SaveDataDialog } from "../../../components/common/BusinessPage/SaveDataDialog";
+import {
+  LEAD_CAPTURE_ADMINS,
+  LEAD_CAPTURE_WEB_APP_URL,
+} from "../../../config/leadCapture";
+import congratulationAnimation from "./Congratulation.json";
+
+const weekdayOffers: Record<string, string> = {
+  Monday: "Coming Soon",
+  Tuesday: "Coming Soon",
+  Wednesday: "Coming Soon",
+  Thursday: "Coming Soon",
+};
+
+const weekendPrizes = ["5%", "10%", "7%", "15%"];
+
+function getIndiaWeekday() {
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    timeZone: "Asia/Kolkata",
+  }).format(new Date());
+}
 
 /* -------------------------------------------------------------------------- */
 /* Data                                                                       */
@@ -263,7 +289,7 @@ function Hero() {
             </Text>
           </Text>
 
-          <Group gap="md" mt="sm">
+          {/* <Group gap="md" mt="sm">
             <Button
               component="a"
               href="#menu"
@@ -276,7 +302,7 @@ function Hero() {
             >
               See The Menu
             </Button>
-            {/* <Button
+            <Button
               component="a"
               href="https://www.instagram.com/downtownsmoothey?igsh=NXlueHI1Z2t5cjhx"
               size="lg"
@@ -299,7 +325,7 @@ function Hero() {
               bg="linear-gradient(90deg, #4285F4, #EA4335, #FBBC05, #34A853)"
             >
               Rate Us On Google
-            </Button> */}
+            </Button>
             <Button
               component="a"
               href="https://wa.me/918793370701?text=Hello%20I%20want%20to%20place%20an%20order"
@@ -313,7 +339,7 @@ function Hero() {
             >
               Order Now
             </Button>
-          </Group>
+          </Group> */}
         </Stack>
 
         <Box
@@ -527,6 +553,18 @@ function Social() {
 }
 
 function Menu() {
+  const [weekday, setWeekday] = useState(getIndiaWeekday);
+  const isWeekend =
+    weekday === "Friday" || weekday === "Saturday" || weekday === "Sunday";
+
+  useEffect(() => {
+    const weekdayTimer = window.setInterval(
+      () => setWeekday(getIndiaWeekday()),
+      60_000,
+    );
+    return () => window.clearInterval(weekdayTimer);
+  }, []);
+
   return (
     <Box component="section" id="menu" py={40} pos="relative">
       <Container size="xl">
@@ -541,37 +579,156 @@ function Menu() {
             </Text>{" "}
             SHAKES
           </Title>
-          <Box
+          {/* <Box
             pos="relative"
             w="100%"
+            className="weekday-offer-bar"
+            py={20}
+            bg="#ffffff"
+            bd="1px solid color-mix(in oklch, var(--ds-ember) 35%, transparent)"
+            bdrs="md"
             style={{
               zIndex: 10,
               overflow: "hidden",
               backdropFilter: "blur(8px)",
+              boxShadow: "0 10px 30px rgba(174, 69, 48, 0.14)",
             }}
-            py="xs"
-            bg="oklch(0.12 0.02 40 / 0.6)"
-            bd="1px solid color-mix(in oklch, var(--ds-ember) 30%, transparent)"
           >
-            <Group
-              className="marquee-track"
-              gap={48}
-              wrap="nowrap"
-              c="var(--ds-ember)"
-              style={{ whiteSpace: "nowrap" }}
-              fz="xl"
-              tt="uppercase"
-              lts="0.15em"
+            {isWeekend ? (
+              <WeekendOfferWheel />
+            ) : (
+              <Group
+                justify="center"
+                gap={16}
+                wrap="wrap"
+                c="var(--ds-ember)"
+                fz="xxl"
+                tt="uppercase"
+                lts="0.15em"
+              >
+                <Sparkles className="weekday-offer-icon" size={28} aria-hidden="true" />
+                <Text fz="inherit" fw={900} c="#2b1a14">
+                  {weekday}
+                </Text>
+                <Text fz="inherit" fw={800} c="#AE4530">
+                  Offer: {weekdayOffers[weekday]}
+                </Text>
+                <Sparkles className="weekday-offer-icon weekday-offer-icon-right" size={28} aria-hidden="true" />
+              </Group>
+            )}
+          </Box> */}
+
+          {isWeekend ? (
+            <WeekendOfferWheel />
+          ) : (
+            <Box
+              w="100%"
+              pos="relative"
+              className="flash-offer-card"
+              p={20}
+              style={{
+                overflow: "hidden",
+                borderRadius: 16,
+                background: "linear-gradient(135deg, #fff 0%, #fff5ef 100%)",
+                border: "2px solid #efb09d",
+                boxShadow: "0 10px 30px rgba(174,69,48,0.16)",
+              }}
             >
-              {Array.from({ length: 6 }).map((_, i) => (
-                <Group key={i} gap={48} wrap="nowrap">
-                  <Text fz="inherit">
-                    🍕 10% Discount on PIZZA 🍕 5% Discount on MANGO SHAKE 🥭
-                  </Text>
-                </Group>
-              ))}
-            </Group>
-          </Box>
+              {/* Decorative background shapes */}
+              <Box className="flash-bg-shape flash-bg-one" />
+              <Box className="flash-bg-shape flash-bg-two" />
+
+              {/* Flash Sale sticker */}
+              <Box className="flash-sale-sticker">
+                <Zap size={24} fill="#ffe52e" color="#ffe52e" />
+                <Text fw={1000} size="sm" c="white" ta="center">
+                  FLASH
+                  <br />
+                  SALE!
+                </Text>
+              </Box>
+
+              {/* Top section */}
+              <Group justify="center" gap={12} mb={8}>
+                <Megaphone
+                  size={34}
+                  color="#AE251F"
+                  className="megaphone-animate"
+                />
+                <Text
+                  fw={1000}
+                  size="sm"
+                  c="#AE251F"
+                  tt="uppercase"
+                  style={{ letterSpacing: "0.2em" }}
+                >
+                  Special Deal Alert!
+                </Text>
+                <Sparkles
+                  size={24}
+                  color="#F5A623"
+                  className="sparkle-animate"
+                />
+              </Group>
+
+              {/* Weekday */}
+              <Text
+                ta="center"
+                fw={1000}
+                tt="uppercase"
+                className="flash-weekday"
+                style={{
+                  fontSize: "clamp(25px, 5vw, 38px)",
+                  color: "#321b19",
+                  letterSpacing: "0.08em",
+                  lineHeight: 1.2,
+                }}
+              >
+                {weekday}
+              </Text>
+
+              {/* Main offer */}
+              <Box className="flash-main-offer">
+                <Text
+                  ta="center"
+                  fw={1000}
+                  tt="uppercase"
+                  style={{
+                    fontSize: "clamp(28px, 6vw, 48px)",
+                    lineHeight: 1.15,
+                    color: "#fff",
+                    textShadow: "2px 4px 0 #8e211c",
+                    letterSpacing: "-0.03em",
+                  }}
+                >
+                  {weekdayOffers[weekday]}
+                </Text>
+              </Box>
+
+              {/* Bottom offer label */}
+              <Group justify="center" gap={8} mt={14}>
+                <Flame size={19} color="#E94B25" />
+                <Text
+                  fw={900}
+                  size="sm"
+                  tt="uppercase"
+                  c="#AE4530"
+                  style={{ letterSpacing: "0.13em" }}
+                >
+                  Limited Time Offer
+                </Text>
+                <Flame size={19} color="#E94B25" />
+              </Group>
+
+              {/* Floating decorative icons */}
+              <Zap size={25} color="#F4B52B" className="floating-zap" />
+              <Sparkles
+                size={20}
+                color="#E77A45"
+                className="floating-sparkle"
+              />
+            </Box>
+          )}
         </Stack>
 
         <SimpleGrid cols={{ base: 1, md: 2, lg: 4 }} spacing="lg">
@@ -629,6 +786,136 @@ function Menu() {
         </SimpleGrid>
       </Container>
     </Box>
+  );
+}
+
+function WeekendOfferWheel() {
+  const [rotation, setRotation] = useState(0);
+  const [isSpinning, setIsSpinning] = useState(false);
+  const [prize, setPrize] = useState<string | null>(null);
+  const [hasSpun, setHasSpun] = useState(false);
+  const [playCongratulation, setPlayCongratulation] = useState(true);
+  const [openSaveData, setOpenSaveData] = useState(false);
+
+  const spinWheel = () => {
+    if (isSpinning) return;
+
+    const prizeIndex = Math.floor(Math.random() * weekendPrizes.length);
+    const prizeAngle = prizeIndex * 90 + 45;
+    const finalOffset = (360 - prizeAngle) % 360;
+    const currentRotation = rotation % 360;
+    const alignment = (finalOffset - currentRotation + 360) % 360;
+    const nextRotation = rotation + 5 * 360 + alignment;
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    setPrize(weekendPrizes[prizeIndex]);
+    setPlayCongratulation(!prefersReducedMotion);
+    if (prefersReducedMotion) {
+      setRotation(rotation + alignment);
+      setHasSpun(true);
+      return;
+    }
+
+    setIsSpinning(true);
+    setHasSpun(false);
+    setRotation(nextRotation);
+  };
+
+  return (
+    <div className="weekend-offer">
+      <SaveDataDialog
+        appsScriptUrl={LEAD_CAPTURE_WEB_APP_URL}
+        adminKey={LEAD_CAPTURE_ADMINS.DowntownSmoothie.adminKey}
+        businessName={LEAD_CAPTURE_ADMINS.DowntownSmoothie.businessName}
+        open={openSaveData}
+        onClose={() => setOpenSaveData(false)}
+        title="Save your details to claim your offer"
+        submitLabel="Save & Claim Offer"
+        successHeading="Offer claimed!"
+        successBody={`Show this confirmation to staff to redeem your ${prize ?? "discount"} offer.`}
+      />
+      <div className="weekend-wheel-wrap">
+        <span className="weekend-wheel-pointer" aria-hidden="true" />
+        <div
+          className={`weekend-wheel${isSpinning ? " is-spinning" : ""}`}
+          style={{ transform: `rotate(${rotation}deg)` }}
+          onTransitionEnd={(event) => {
+            if (
+              event.target === event.currentTarget &&
+              event.propertyName === "transform"
+            ) {
+              setIsSpinning(false);
+              setHasSpun(true);
+            }
+          }}
+          aria-label="Prize wheel with 5, 10, 7, and 15 percent discounts"
+          role="img"
+        >
+          {weekendPrizes.map((offer, index) => (
+            <span
+              className="weekend-wheel-label"
+              key={offer}
+              style={
+                {
+                  "--wheel-angle": `${index * 90 + 45}deg`,
+                } as CSSProperties
+              }
+            >
+              {offer}
+            </span>
+          ))}
+        </div>
+        <div className="weekend-wheel-center" aria-hidden="true">
+          DS
+        </div>
+      </div>
+      <div className="weekend-offer-copy">
+        <Text size="xs" tt="uppercase" c="var(--ds-cheese)" lts="0.2em">
+          Friday–Sunday special
+        </Text>
+        <Text fw={700} fz="xl">
+          Spin to win a discount!
+        </Text>
+        <Button
+          className="weekend-spin-button"
+          onClick={spinWheel}
+          disabled={isSpinning}
+          aria-label={
+            isSpinning ? "Spinning prize wheel" : "Spin the prize wheel"
+          }
+        >
+          {isSpinning ? "Spinning..." : hasSpun ? "Spin Again" : "Spin Now"}
+        </Button>
+        {hasSpun && prize ? (
+          <>
+            <div className="weekend-prize-message" aria-live="polite">
+              {`Congratulations! You won ${prize} off!`}
+            </div>
+            <Button
+              className="weekend-spin-button"
+              onClick={() => setOpenSaveData(true)}
+            >
+              Save Your Details to Claim
+            </Button>
+          </>
+        ) : (
+          <div className="weekend-prize-message" aria-live="polite">
+            Try your luck and win 5%, 7%, 10% or 15% off.
+          </div>
+        )}
+      </div>
+      {hasSpun && prize && (
+        <Lottie
+          src={congratulationAnimation}
+          loop={5}
+          autoplay={playCongratulation}
+          className="weekend-congratulation-animation"
+          aria-hidden="true"
+        />
+      )}
+    </div>
   );
 }
 
@@ -814,8 +1101,7 @@ function MenuDrawer({
   const [activeCategory, setActiveCategory] = useState<MenuCategory>("all");
   const visibleItems = menu.filter(
     (item) =>
-      activeCategory === "all" ||
-      item.tag?.toLowerCase() === activeCategory,
+      activeCategory === "all" || item.tag?.toLowerCase() === activeCategory,
   );
 
   useEffect(() => {

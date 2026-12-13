@@ -34,29 +34,36 @@ const EMPTY_FORM: SaveFormData = {
   pincode: "",
 };
 
+interface PhoneCheckResponse {
+  exists?: boolean;
+  error?: string;
+}
+
 function checkPhoneExists(
   appsScriptUrl: string,
   phone: string,
   adminKey?: string,
-): Promise<boolean> {
-  return new Promise((resolve) => {
+): Promise<PhoneCheckResponse> {
+  return new Promise((resolve, reject) => {
     const callbackName = `appsScriptCb_${Date.now()}`;
 
     const script = document.createElement("script");
 
     const win = window as unknown as Record<
       string,
-      ((data: { exists: boolean }) => void) | unknown
+      ((data: PhoneCheckResponse) => void) | unknown
     >;
 
-    win[callbackName] = (data: { exists: boolean }) => {
-      resolve(data.exists);
-
+    const cleanup = () => {
       delete win[callbackName];
-
       if (document.body.contains(script)) {
         document.body.removeChild(script);
       }
+    };
+
+    win[callbackName] = (data: PhoneCheckResponse) => {
+      cleanup();
+      resolve(data);
     };
 
     const query = new URLSearchParams({
@@ -71,13 +78,8 @@ function checkPhoneExists(
     script.src = `${appsScriptUrl}?${query.toString()}`;
 
     script.onerror = () => {
-      resolve(false);
-
-      delete win[callbackName];
-
-      if (document.body.contains(script)) {
-        document.body.removeChild(script);
-      }
+      cleanup();
+      reject(new Error("Could not validate the phone number with Apps Script."));
     };
 
     document.body.appendChild(script);
@@ -126,13 +128,27 @@ export function useGoogleAppsScript({
     setPhoneError("");
 
     try {
-      const exists = await checkPhoneExists(
+      const phoneCheck = await checkPhoneExists(
         appsScriptUrl,
         formData.phoneNo,
         adminKey,
       );
 
-      if (exists) {
+      if (phoneCheck.error) {
+        setPhoneError(
+          phoneCheck.error === "Invalid phone or adminKey"
+            ? "Apps Script rejected this business's admin key. Add it to the ADMINS registry and verify the deployed web app URL."
+            : phoneCheck.error,
+        );
+        return;
+      }
+
+      if (typeof phoneCheck.exists !== "boolean") {
+        setPhoneError("Unexpected response from Apps Script. Please try again.");
+        return;
+      }
+
+      if (phoneCheck.exists) {
         setPhoneError("This number is already registered ❌");
         return;
       }

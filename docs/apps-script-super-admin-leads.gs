@@ -19,6 +19,11 @@ const ADMINS = {
     sheetName: "Sheet1",
     business: "Devansh Sports",
   },
+  DowntownSmoothie: {
+    spreadsheetId: "1_hgh-FfPjw5GSqhUYB2zIsRhR7qCUoW4wiqp_C7FDCE",
+    sheetName: "Sheet1",
+    business: "Downtown Smoothie",
+  },
 };
 
 const ADMIN_HEADERS = ["Timestamp", "Name", "PhoneNo", "Pincode"];
