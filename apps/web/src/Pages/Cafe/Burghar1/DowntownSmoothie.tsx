@@ -16,7 +16,6 @@ import {
   Flame,
   Instagram,
   Leaf,
-  MapPin,
   Megaphone,
   Phone,
   Sparkles,
@@ -40,6 +39,7 @@ import g5 from "../../../assets/burghar/gallery-5.jpg";
 import logo from "../../../assets/burghar/logo.png";
 import { IconRubberStamp } from "@tabler/icons-react";
 import QuickAccess from "../../../components/common/FloatingQuickAccessBtn/QuickAccess.jsx";
+import GoogleReviewIcon from "../../../components/common/GoogleReviewIcon";
 import { SaveDataDialog } from "../../../components/common/BusinessPage/SaveDataDialog";
 import {
   LEAD_CAPTURE_ADMINS,
@@ -1003,12 +1003,16 @@ function Visit() {
             style={{ filter: "blur(48px)" }}
           />
           <SimpleGrid cols={{ base: 1, md: 3 }} spacing={40} pos="relative">
-            <div>
-              <MapPin
-                color="var(--ds-ember)"
-                size={32}
-                style={{ marginBottom: 12 }}
-              />
+            <Anchor
+              href="https://share.google/Yewd2V5h1JtBYTbJR"
+              target="_blank"
+              rel="noopener noreferrer"
+              underline="never"
+              c="inherit"
+              aria-label="Open Downtown Smoothie in Google Maps"
+              style={{ display: "block", width: "fit-content" }}
+            >
+              <GoogleReviewIcon size={32} style={{ marginBottom: 12 }} />
               <Title order={3} size="h2">
                 FIND US
               </Title>
@@ -1018,7 +1022,7 @@ function Visit() {
                 Walker Rd, Badkas Chowk, Mahal, <br /> Nagpur, Maharashtra
                 440032
               </Text>
-            </div>
+            </Anchor>
             <div>
               <Clock
                 color="var(--ds-ember)"
@@ -1034,7 +1038,15 @@ function Visit() {
                 01:00 PM – 11:59 PM
               </Text>
             </div>
-            <div>
+            <Anchor
+              href="https://wa.me/918793370701?text=Hello%20I%20want%20to%20place%20an%20order"
+              target="_blank"
+              rel="noopener noreferrer"
+              underline="never"
+              c="inherit"
+              aria-label="Message Downtown Smoothie on WhatsApp"
+              style={{ display: "block", width: "fit-content" }}
+            >
               <Phone
                 color="var(--ds-ember)"
                 size={32}
@@ -1044,11 +1056,11 @@ function Visit() {
                 ORDER
               </Title>
               <Text c="dimmed" mt={8}>
-                Call to reserve or order pickup
+                Message us to reserve or order pickup
                 <br />
                 +91 8793370701
               </Text>
-            </div>
+            </Anchor>
           </SimpleGrid>
         </Box>
       </Container>
