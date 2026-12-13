@@ -1010,7 +1010,7 @@ function Visit() {
               underline="never"
               c="inherit"
               aria-label="Open Downtown Smoothie in Google Maps"
-              style={{ display: "block", width: "fit-content" }}
+              style={{ display: "block", width: "100%", textAlign: "center" }}
             >
               <GoogleReviewIcon size={32} style={{ marginBottom: 12 }} />
               <Title order={3} size="h2">
