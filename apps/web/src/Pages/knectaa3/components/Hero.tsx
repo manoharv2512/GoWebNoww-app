@@ -12,7 +12,20 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "../../../localization";
 import { useCursorFollow } from "../../../hooks/useCursorFollow";
-type Props = { onStart: () => void };
+import type { HomeStatDto } from "@gowebnow/shared";
+
+type Props = {
+  onStart: () => void;
+  stats?: HomeStatDto[];
+  whatsappNumber?: string;
+};
+
+const defaultStats: HomeStatDto[] = [
+  { value: "100+", label: "Dukaanein Judi" },
+  { value: "48hrs", label: "Mein setup ready" },
+  { value: "4.9★", label: "Average Rating" },
+  { value: "5K+", label: "Reviews Generated" },
+];
 
 const businessTypes = [
   ["☕", "Café"],
@@ -59,10 +72,12 @@ const phoneStates = [
   </div>,
 ];
 
-export default function Hero({ onStart }: Props) {
+export default function Hero({ onStart, stats, whatsappNumber }: Props) {
   const [phoneIndex, setPhoneIndex] = useState(0);
   const { strings } = useLanguage();
   const follow = useCursorFollow();
+  const displayStats = stats && stats.length > 0 ? stats : defaultStats;
+  const waNumber = whatsappNumber || "919225193354";
 
   useEffect(() => {
     const timer = window.setInterval(
@@ -181,7 +196,7 @@ export default function Hero({ onStart }: Props) {
               <IconBolt /> {strings.freeDemo}
             </button>
             <a
-              href="https://wa.me/919225193554?text=Hi!%20Mujhe%20Knectaa%20ke%20baare%20mein%20jaanna%20hai."
+              href={`https://wa.me/${waNumber}?text=Hi!%20Mujhe%20Knectaa%20ke%20baare%20mein%20jaanna%20hai.`}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-ghost btn-whatsapp"
@@ -193,15 +208,10 @@ export default function Hero({ onStart }: Props) {
         </Box>
 
         <div className="hero-stats">
-          {[
-            ["100+", "Dukaanein Judi"],
-            ["48hrs", "Mein setup ready"],
-            ["4.9★", "Average Rating"],
-            ["5K+", "Reviews Generated"],
-          ].map(([num, label]) => (
-            <div className="hero-stat" key={label}>
-              <span className="stat-num">{num}</span>
-              <span className="stat-label">{label}</span>
+          {displayStats.map((stat) => (
+            <div className="hero-stat" key={stat.label}>
+              <span className="stat-num">{stat.value}</span>
+              <span className="stat-label">{stat.label}</span>
             </div>
           ))}
         </div>

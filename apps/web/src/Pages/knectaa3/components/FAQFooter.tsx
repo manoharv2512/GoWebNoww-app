@@ -1,3 +1,4 @@
+import type { FaqItemDto } from "@gowebnow/shared";
 import {
   IconBrandFacebook,
   IconBrandInstagram,
@@ -18,49 +19,65 @@ import { SectionTag } from "./SectionTag";
 type Props = {
   onStart: () => void;
   newsletterDone: boolean;
-  onSubscribe: (email: string) => boolean;
+  subscribing?: boolean;
+  onSubscribe: (email: string) => Promise<boolean> | boolean;
+  faqs?: FaqItemDto[];
+  whatsappNumber?: string;
 };
 
-const faqs = [
-  [
-    "Kya smartphone chahiye?",
-    "Setup aur dashboard ke liye ek chahiye. Customer sirf apna phone tap ya QR scan karega — unhe kuch download karne ki zaroorat nahi.",
-  ],
-  [
-    "Agar meri dukaan mein GST nahi hai toh?",
-    "Koi baat nahi — mini-website, NFC card, QR codes aur WhatsApp automation sab bina GST ke kaam karte hain. UPI setup RBI/NPCI ke standard process se hota hai, hamari team aapko guide karegi.",
-  ],
-  [
-    "NFC card kis phone mein chalega?",
-    "Zyadatar NFC-enabled Android phones aur iPhone (XS aur usse naye) mein chalta hai — bina app ke, tap karte hi browser khud khul jaata hai.",
-  ],
-  [
-    "Setup mein kitna time lagta hai?",
-    "Mini-website aur QR codes usi din live ho sakte hain. NFC card aur standee 3-5 business days mein deliver ho jaate hain.",
-  ],
-  [
-    "Kya mera customer data safe hai?",
-    "Bilkul — aapke leads aur khata records sirf aapke dashboard mein dikhte hain, kabhi share ya sell nahi kiye jaate.",
-  ],
-  [
-    "Kya Hindi ya regional language mein mil sakta hai?",
-    "Aapki mini-website aur WhatsApp automation messages Hindi, English, ya aapki pasandeeda regional language mein set ho sakte hain.",
-  ],
+const defaultFaqs: FaqItemDto[] = [
+  {
+    question: "Kya smartphone chahiye?",
+    answer:
+      "Setup aur dashboard ke liye ek chahiye. Customer sirf apna phone tap ya QR scan karega — unhe kuch download karne ki zaroorat nahi.",
+  },
+  {
+    question: "Agar meri dukaan mein GST nahi hai toh?",
+    answer:
+      "Koi baat nahi — mini-website, NFC card, QR codes aur WhatsApp automation sab bina GST ke kaam karte hain. UPI setup RBI/NPCI ke standard process se hota hai, hamari team aapko guide karegi.",
+  },
+  {
+    question: "NFC card kis phone mein chalega?",
+    answer:
+      "Zyadatar NFC-enabled Android phones aur iPhone (XS aur usse naye) mein chalta hai — bina app ke, tap karte hi browser khud khul jaata hai.",
+  },
+  {
+    question: "Setup mein kitna time lagta hai?",
+    answer:
+      "Mini-website aur QR codes usi din live ho sakte hain. NFC card aur standee 3-5 business days mein deliver ho jaate hain.",
+  },
+  {
+    question: "Kya mera customer data safe hai?",
+    answer:
+      "Bilkul — aapke leads aur khata records sirf aapke dashboard mein dikhte hain, kabhi share ya sell nahi kiye jaate.",
+  },
+  {
+    question: "Kya Hindi ya regional language mein mil sakta hai?",
+    answer:
+      "Aapki mini-website aur WhatsApp automation messages Hindi, English, ya aapki pasandeeda regional language mein set ho sakte hain.",
+  },
 ];
 
 export default function FAQFooter({
   onStart,
   newsletterDone,
+  subscribing = false,
   onSubscribe,
+  faqs,
+  whatsappNumber,
 }: Props) {
   const { strings } = useLanguage();
   const [open, setOpen] = useState<number | null>(null);
   const [email, setEmail] = useState("");
   const follow = useCursorFollow();
+  const displayFaqs = faqs && faqs.length > 0 ? faqs : defaultFaqs;
+  const waNumber = whatsappNumber || "919225193354";
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (onSubscribe(email)) setEmail("");
+    if (subscribing) return;
+    const ok = await onSubscribe(email);
+    if (ok) setEmail("");
   };
 
   return (
@@ -73,18 +90,18 @@ export default function FAQFooter({
             <h2>{strings.faqTitle}</h2>
           </div>
           <div className="faq-wrap reveal-3d">
-            {faqs.map(([q, a], i) => (
-              <div className={`faq-item ${open === i ? "open" : ""}`} key={q}>
+            {displayFaqs.map((faq, i) => (
+              <div className={`faq-item ${open === i ? "open" : ""}`} key={faq.question}>
                 <button
                   className="faq-q"
                   onClick={() => setOpen(open === i ? null : i)}
                   {...follow}
                 >
-                  {q}
+                  {faq.question}
                   <IconPlus />
                 </button>
                 <div className="faq-a">
-                  <p>{a}</p>
+                  <p>{faq.answer}</p>
                 </div>
               </div>
             ))}
@@ -101,7 +118,7 @@ export default function FAQFooter({
               <span>⚡</span> {strings.freeDemo}
             </button>
             <a
-              href="https://wa.me/910000000000?text=Hi!%20Mujhe%20Knectaa%20ke%20baare%20mein%20jaanna%20hai."
+              href={`https://wa.me/${waNumber}?text=Hi!%20Mujhe%20Knectaa%20ke%20baare%20mein%20jaanna%20hai.`}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-ghost btn-whatsapp"
@@ -219,7 +236,7 @@ export default function FAQFooter({
                     placeholder={strings.emailPlaceholder}
                     required
                   />
-                  <button type="submit" aria-label="Subscribe">
+                  <button type="submit" aria-label="Subscribe" disabled={subscribing}>
                     <IconBrandTelegram />
                   </button>
                 </form>

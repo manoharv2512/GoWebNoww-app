@@ -1,3 +1,4 @@
+import type { StoryItemDto } from "@gowebnow/shared";
 import {
   IconChevronLeft,
   IconChevronRight,
@@ -6,59 +7,59 @@ import {
 import { useEffect, useState } from "react";
 import { useLanguage } from "../../../localization";
 
-const stories = [
-  [
-    "Sunita Devi",
-    "Sunita Chaat Corner",
-    "0:32",
-    "linear-gradient(160deg,#0F1D35,#C1272D)",
-  ],
-  [
-    "Farhan Sheikh",
-    "Sheikh Kirana Store",
-    "0:41",
-    "linear-gradient(160deg,#182B4D,#F5A623)",
-  ],
-  [
-    "Priya Deshmukh",
-    "Glow Salon",
-    "0:38",
-    "linear-gradient(160deg,#C1272D,#0F1D35)",
-  ],
-  [
-    "Ananya Kapoor",
-    "Ananya Boutique",
-    "0:29",
-    "linear-gradient(160deg,#2E4571,#FFC85C)",
-  ],
-  [
-    "Vikram Mehta",
-    "The Copper Bowl",
-    "0:47",
-    "linear-gradient(160deg,#0F1D35,#2E4571)",
-  ],
-  [
-    "Meera Nair",
-    "Serene Spa & Wellness",
-    "0:35",
-    "linear-gradient(160deg,#F5A623,#C1272D)",
-  ],
-] as const;
+const defaultStories: StoryItemDto[] = [
+  {
+    owner: "Sunita Devi",
+    business: "Sunita Chaat Corner",
+    duration: "0:32",
+    gradient: "linear-gradient(160deg,#0F1D35,#C1272D)",
+  },
+  {
+    owner: "Farhan Sheikh",
+    business: "Sheikh Kirana Store",
+    duration: "0:41",
+    gradient: "linear-gradient(160deg,#182B4D,#F5A623)",
+  },
+  {
+    owner: "Priya Deshmukh",
+    business: "Glow Salon",
+    duration: "0:38",
+    gradient: "linear-gradient(160deg,#C1272D,#0F1D35)",
+  },
+  {
+    owner: "Ananya Kapoor",
+    business: "Ananya Boutique",
+    duration: "0:29",
+    gradient: "linear-gradient(160deg,#2E4571,#FFC85C)",
+  },
+  {
+    owner: "Vikram Mehta",
+    business: "The Copper Bowl",
+    duration: "0:47",
+    gradient: "linear-gradient(160deg,#0F1D35,#2E4571)",
+  },
+  {
+    owner: "Meera Nair",
+    business: "Serene Spa & Wellness",
+    duration: "0:35",
+    gradient: "linear-gradient(160deg,#F5A623,#C1272D)",
+  },
+];
 
 function VideoThumb({
   story,
 }: {
-  story: (typeof stories)[number];
+  story: StoryItemDto;
 }) {
   return (
     <div
       className="video-thumb"
       style={{
-        background: story[3],
+        background: story.gradient,
       }}
     >
       <span className="video-duration">
-        {story[2]}
+        {story.duration}
       </span>
 
       <button
@@ -75,15 +76,16 @@ function VideoThumb({
       </button>
 
       <div className="video-caption">
-        <strong>{story[0]}</strong>
-        <span>{story[1]}</span>
+        <strong>{story.owner}</strong>
+        <span>{story.business}</span>
       </div>
     </div>
   );
 }
 
-export default function Stories() {
+export default function Stories({ stories }: { stories?: StoryItemDto[] }) {
   const { strings } = useLanguage();
+  const displayStories = stories && stories.length > 0 ? stories : defaultStories;
 
   const [rotation, setRotation] = useState(0);
 
@@ -127,13 +129,13 @@ export default function Stories() {
             transform: `rotateY(${rotation}deg)`,
           }}
         >
-          {stories.map((story, i) => (
+          {displayStories.map((story, i) => (
             <div
               className="orbit-card-3d"
               style={{
                 transform: `rotateY(${i * 60}deg) translateZ(380px)`,
               }}
-              key={story[0]}
+              key={story.owner}
             >
               <VideoThumb story={story} />
             </div>
@@ -159,10 +161,10 @@ export default function Stories() {
 
       <div className="container">
         <div className="orbit-scroll">
-          {stories.map((story) => (
+          {displayStories.map((story) => (
             <VideoThumb
               story={story}
-              key={story[0]}
+              key={story.owner}
             />
           ))}
         </div>

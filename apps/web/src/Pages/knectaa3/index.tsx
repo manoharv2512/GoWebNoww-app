@@ -1,3 +1,4 @@
+import type { BillingCycle, HomeDataResponse } from "@gowebnow/shared";
 import { useEffect, useState } from "react";
 import {
   Modal,
@@ -5,17 +6,22 @@ import {
   Select,
   Button,
   Flex,
+  Badge,
 } from "@mantine/core";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import MainSections from "./components/MainSections";
-// import StoriesPricing from "./components/StoriesPricing";
 import FAQFooter from "./components/FAQFooter";
 import { useLanguage } from "../../localization";
+import { api } from "../../lib/api";
 import "./style.css";
 import Stories from "./components/Stories";
 import Pricing from "./components/Pricing";
-// import Pricing from "./components/Pricing";
+
+type PlanSelection = {
+  plan: string;
+  billingCycle: BillingCycle;
+};
 
 export default function Knectaa3() {
   const { strings } = useLanguage();
@@ -24,6 +30,11 @@ export default function Knectaa3() {
   const [toast, setToast] = useState("");
   const [mobileNav, setMobileNav] = useState(false);
   const [newsletterDone, setNewsletterDone] = useState(false);
+  const [subscribing, setSubscribing] = useState(false);
+  const [submittingDemo, setSubmittingDemo] = useState(false);
+
+  const [homeData, setHomeData] = useState<HomeDataResponse | null>(null);
+  const [selectedPlan, setSelectedPlan] = useState<PlanSelection | null>(null);
 
   const [name, setName] = useState("");
   const [business, setBusiness] = useState("");
@@ -40,6 +51,21 @@ export default function Knectaa3() {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+    api
+      .getHomeData()
+      .then((data) => {
+        if (!cancelled) setHomeData(data);
+      })
+      .catch(() => {
+        // Fallback to built-in defaults inside components if API is offline.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setModalOpen(false);
     };
@@ -49,59 +75,98 @@ export default function Knectaa3() {
 
   const showToast = (message: string) => {
     setToast(message);
-    window.setTimeout(() => setToast(""), 3000);
+    window.setTimeout(() => setToast(""), 3500);
   };
 
-  const submitDemo = (e: React.FormEvent) => {
+  const openDemoModal = (selection?: PlanSelection) => {
+    setSelectedPlan(selection ?? null);
+    setModalOpen(true);
+  };
+
+  const submitDemo = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingDemo) return;
+
     const cleanPhone = phone.replace(/\D/g, "");
     if (!name.trim() || !business.trim() || cleanPhone.length < 10 || !type) {
       showToast(strings.invalidFields);
       return;
     }
 
+    setSubmittingDemo(true);
     try {
-      localStorage.setItem(
-        `lead:${Date.now()}`,
-        JSON.stringify({
-          name: name.trim(),
-          business: business.trim(),
-          phone: cleanPhone,
-          type,
-          source: "get-started-modal",
-          ts: Date.now(),
-        }),
-      );
-    } catch {}
+      await api.createDemoRequest({
+        name: name.trim(),
+        businessName: business.trim(),
+        phone: cleanPhone,
+        businessType: type,
+        plan: selectedPlan?.plan ?? null,
+        billingCycle: selectedPlan?.billingCycle ?? null,
+        source: selectedPlan ? "pricing-card" : "get-started-modal",
+      });
 
-    setModalOpen(false);
-    const waMsg = encodeURIComponent(
-      `Hi! Main ${business} (${type}) chalata/chalati hoon aur Knectaa ka free demo chahiye. Mera naam ${name} hai.`,
-    );
-    window.open(
-      `https://wa.me/910000000000?text=${waMsg}`,
-      "_blank",
-      "noopener,noreferrer",
-    );
-    setName("");
-    setBusiness("");
-    setPhone("");
-    setType(null);
+      setModalOpen(false);
+      showToast("Demo request saved! Opening WhatsApp...");
+
+      const planNote = selectedPlan
+        ? ` (${selectedPlan.plan} - ${selectedPlan.billingCycle} plan)`
+        : "";
+      const waNumber = homeData?.whatsappNumber || "919225193354";
+      const waMsg = encodeURIComponent(
+        `Hi! Main ${business.trim()} (${type}) chalata/chalati hoon aur Knectaa ka free demo chahiye${planNote}. Mera naam ${name.trim()} hai.`,
+      );
+      window.open(
+        `https://wa.me/${waNumber}?text=${waMsg}`,
+        "_blank",
+        "noopener,noreferrer",
+      );
+
+      setName("");
+      setBusiness("");
+      setPhone("");
+      setType(null);
+      setSelectedPlan(null);
+    } catch (error) {
+      showToast(
+        error instanceof Error
+          ? error.message
+          : "Could not submit demo request. Please try again.",
+      );
+    } finally {
+      setSubmittingDemo(false);
+    }
   };
 
-  const subscribe = (email: string) => {
-    if (!email || !email.includes("@")) {
+  const subscribe = async (email: string) => {
+    const trimmed = email.trim();
+    if (!trimmed || !trimmed.includes("@")) {
       showToast(strings.invalidEmail);
       return false;
     }
+
+    setSubscribing(true);
     try {
-      localStorage.setItem(
-        `lead:newsletter:${Date.now()}`,
-        JSON.stringify({ email, type: "newsletter", ts: Date.now() }),
+      const result = await api.subscribeNewsletter({
+        email: trimmed,
+        source: "home-footer",
+      });
+      setNewsletterDone(true);
+      showToast(
+        result.alreadySubscribed
+          ? "You're already subscribed!"
+          : strings.subscribed,
       );
-    } catch {}
-    setNewsletterDone(true);
-    return true;
+      return true;
+    } catch (error) {
+      showToast(
+        error instanceof Error
+          ? error.message
+          : "Could not subscribe. Please try again.",
+      );
+      return false;
+    } finally {
+      setSubscribing(false);
+    }
   };
 
   return (
@@ -117,21 +182,27 @@ export default function Knectaa3() {
       <Navbar
         mobileOpen={mobileNav}
         onToggle={() => setMobileNav((v) => !v)}
-        onStart={() => setModalOpen(true)}
+        onStart={() => openDemoModal()}
       />
 
-      <Hero onStart={() => setModalOpen(true)} />
+      <Hero
+        onStart={() => openDemoModal()}
+        stats={homeData?.stats}
+        whatsappNumber={homeData?.whatsappNumber}
+      />
 
       <MainSections />
 
-      {/* <StoriesPricing onStart={() => setModalOpen(true)} /> */}
-      <Stories />
-      <Pricing onStart={() => setModalOpen(true)} />
+      <Stories stories={homeData?.stories} />
+      <Pricing onStart={openDemoModal} plans={homeData?.plans} />
 
       <FAQFooter
-        onStart={() => setModalOpen(true)}
+        onStart={() => openDemoModal()}
         newsletterDone={newsletterDone}
+        subscribing={subscribing}
         onSubscribe={subscribe}
+        faqs={homeData?.faqs}
+        whatsappNumber={homeData?.whatsappNumber}
       />
 
       <Modal
@@ -150,6 +221,13 @@ export default function Knectaa3() {
           >
             {strings.modalTag}
           </span>
+          {selectedPlan && (
+            <Flex justify="center" mb={12}>
+              <Badge color="yellow" variant="light" size="lg">
+                {selectedPlan.plan} Plan ({selectedPlan.billingCycle})
+              </Badge>
+            </Flex>
+          )}
           <form onSubmit={submitDemo}>
             <TextInput
               value={name}
@@ -186,7 +264,12 @@ export default function Knectaa3() {
               required
               mb={12}
             />
-            <Button type="submit" fullWidth style={{ height: 44 }}>
+            <Button
+              type="submit"
+              fullWidth
+              loading={submittingDemo}
+              style={{ height: 44 }}
+            >
               {strings.freeDemo}
             </Button>
           </form>

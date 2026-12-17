@@ -1,13 +1,15 @@
+import type { BillingCycle, PricingPlanDto } from "@gowebnow/shared";
 import { IconCheck, IconRotate } from "@tabler/icons-react";
 import { useState } from "react";
 import { useLanguage } from "../../../localization";
 import { SectionTag } from "./SectionTag";
 
 type Props = {
-  onStart: () => void;
+  onStart: (selection?: { plan: string; billingCycle: BillingCycle }) => void;
+  plans?: PricingPlanDto[];
 };
 
-const plans = [
+const defaultPlans: PricingPlanDto[] = [
   {
     name: "Silver",
     tagline: "Online pehchaan banayein",
@@ -49,12 +51,13 @@ const plans = [
   },
 ];
 
-export default function Pricing({ onStart }: Props) {
+export default function Pricing({ onStart, plans }: Props) {
   const { strings } = useLanguage();
 
   const [annual, setAnnual] = useState(false);
 
   const [flipped, setFlipped] = useState<Record<string, boolean>>({});
+  const displayPlans = plans && plans.length > 0 ? plans : defaultPlans;
 
   return (
     <section className="section on-paper" id="pricing">
@@ -85,7 +88,7 @@ export default function Pricing({ onStart }: Props) {
         </div>
 
         <div className="pricing-grid">
-          {plans.map((plan) => {
+          {displayPlans.map((plan) => {
             const isFlipped = !!flipped[plan.name];
 
             const price = annual ? plan.annual : plan.monthly;
@@ -154,7 +157,12 @@ export default function Pricing({ onStart }: Props) {
                       className={`btn ${
                         plan.featured ? "btn-primary" : "btn-outline"
                       } btn-block`}
-                      onClick={onStart}
+                      onClick={() =>
+                        onStart({
+                          plan: plan.name,
+                          billingCycle: annual ? "annual" : "monthly",
+                        })
+                      }
                     >
                       {plan.name} {strings.choosePlan}
                     </button>

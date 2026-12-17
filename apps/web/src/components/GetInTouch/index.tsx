@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import {
+  Alert,
   Box,
   Typography,
   TextField,
@@ -8,6 +9,7 @@ import {
   useTheme,
 } from "@mui/material";
 import { useForm, Controller } from "react-hook-form";
+import { api } from "../../lib/api";
 
 type FormData = {
   name: string;
@@ -18,15 +20,52 @@ type FormData = {
 
 const GetInTouch: React.FC = () => {
   const theme = useTheme();
+  const [submitting, setSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
+
   const {
     control,
     handleSubmit,
+    reset,
     formState: { errors },
-  } = useForm<FormData>();
+  } = useForm<FormData>({
+    defaultValues: {
+      name: "",
+      phone: "",
+      email: "",
+      description: "",
+    },
+  });
 
-  const onSubmit = (data: FormData) => {
-    console.log("Form submitted:", data);
-    // Add your form submission logic here
+  const onSubmit = async (data: FormData) => {
+    setSubmitting(true);
+    setFeedback(null);
+    try {
+      await api.createContactLead({
+        name: data.name,
+        phone: data.phone,
+        email: data.email,
+        message: data.description,
+      });
+      setFeedback({
+        type: "success",
+        message: "Thank you! Your message has been received.",
+      });
+      reset();
+    } catch (error) {
+      setFeedback({
+        type: "error",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Failed to submit message. Please try again.",
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -84,6 +123,10 @@ const GetInTouch: React.FC = () => {
         <Grid size={{ xs: 12, md: 7 }}>
           <form onSubmit={handleSubmit(onSubmit)}>
             <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+              {feedback && (
+                <Alert severity={feedback.type}>{feedback.message}</Alert>
+              )}
+
               {/* Name Field */}
               <Controller
                 name="name"
@@ -189,6 +232,7 @@ const GetInTouch: React.FC = () => {
               <Button
                 type="submit"
                 variant="contained"
+                disabled={submitting}
                 sx={{
                   mt: 2,
                   padding: "12px 24px",
@@ -203,7 +247,7 @@ const GetInTouch: React.FC = () => {
                   },
                 }}
               >
-                Send Feedback
+                {submitting ? "Sending..." : "Send Feedback"}
               </Button>
             </Box>
           </form>
