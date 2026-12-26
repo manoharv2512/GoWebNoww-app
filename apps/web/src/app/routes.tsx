@@ -18,6 +18,9 @@ import Knectaa3 from "../Pages/knectaa3";
 import { AshwinDurugkar } from "../Pages/PersonalCard/Light/AshwinDurugkar";
 import NfcIdCardPage from "../Pages/idCardPage/Nfcidcardpage";
 import { CitySports } from "../Pages/SportsShop/CitySports";
+import ShreeRamayan from "../Pages/Fashion/ShreeRamayan";
+import CollectionSectionPage from "../Pages/Fashion/ShreeRamayan/CollectionSectionPage";
+
 // import MarbleAndBrassPage from "../Pages/RestroAndBar/marbleAndBrass";
 export const navItems = [{ label: "Home", path: "/" }];
 
@@ -42,5 +45,10 @@ export const appRoutes = [
   { path: "/knectaa2", element: <HomePage /> },
   { path: "/nfc-id-card", element: <NfcIdCardPage /> },
   { path: "/city-sports", element: <CitySports /> },
+  { path: "/shree-ramayan-vastralaya", element: <ShreeRamayan /> },
+  {
+    path: "/shree-ramayan-vastralaya/collections/:slug",
+    element: <CollectionSectionPage />,
+  },
   // { path: "/marble-and-brass", element: <MarbleAndBrassPage /> },
 ];
