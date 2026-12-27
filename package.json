@@ -17,6 +17,7 @@
     "start": "npm run start -w @gowebnow/api",
     "lint": "npm run lint -w @gowebnow/shared && npm run lint -w @gowebnow/web && npm run lint -w @gowebnow/api",
     "preview": "npm run preview -w @gowebnow/web",
+    "postinstall": "node scripts/postinstall.mjs",
     "db:generate": "npm run db:generate -w @gowebnow/api",
     "db:push": "npm run db:push -w @gowebnow/api",
     "db:migrate": "npm run db:migrate -w @gowebnow/api",
