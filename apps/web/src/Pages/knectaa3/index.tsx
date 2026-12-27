@@ -6,7 +6,7 @@ import {
   Select,
   Button,
   Flex,
-  Badge,
+  Badge,  
 } from "@mantine/core";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Box, Flex, Text, UnstyledButton } from "@mantine/core";
 import { useHover, useReducedMotion } from "@mantine/hooks";
 
@@ -8,23 +8,38 @@ import { useHover, useReducedMotion } from "@mantine/hooks";
 
 type Slide = { src: string; caption: string };
 
-const SLIDES_ONE: Slide[] = [
-  { src: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&q=80", caption: "Valley at first light" },
-  { src: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800&q=80", caption: "Sunbeams through the forest" },
-  { src: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800&q=80", caption: "Lake and open sky" },
+const STANDEES: Slide[] = [
+  { src: "https://lh3.googleusercontent.com/d/13QXWyN3xYb23MCjLLX2u9JE95Q1DHD6g", caption: "Standee" },
+  { src: "https://lh3.googleusercontent.com/d/1zi6yKfIW-G830lWypYV4ZAS6-wGvmr_1", caption: "Standee" },
+  { src: "https://lh3.googleusercontent.com/d/1fVsAm5Q9IUFYD4mixIERX5TbMUc8y4oY", caption: "Standee" },
+  { src: "https://lh3.googleusercontent.com/d/1XwlKayvr2HzsO-SXxPQFSkAWzcRhQ7BD", caption: "Standee" },
+  { src: "https://lh3.googleusercontent.com/d/1OfHwldC5NfAnzV0uELo-pN8FSU2tm68s", caption: "Standee" },
+  { src: "https://lh3.googleusercontent.com/d/1hEZ49KXKrSocK29F7u3_d-HwIHtGSt0j", caption: "Standee" },
+  { src: "https://lh3.googleusercontent.com/d/14lrB26m4wzKxBgI7jarjUXFOlVu5eYz9", caption: "Standee" },
+  { src: "https://lh3.googleusercontent.com/d/1s_yF_osThEf9W4P-KDZDIrd-ev8zThrZ", caption: "Standee" },
 ];
 
-const SLIDES_TWO: Slide[] = [
-  { src: "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=800&q=80", caption: "City after dark" },
-  { src: "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800&q=80", caption: "Streets and skyline" },
-  { src: "https://images.unsplash.com/photo-1514565131-fce0801e5785?w=800&q=80", caption: "Rooftop view" },
+const NFC_CARDS: Slide[] = [
+ { src: "https://lh3.googleusercontent.com/d/1Dfr-Bs7POm-cUNzq6KgURcoqgHr8LZ1h", caption: "NFC Cards" },
+  { src: "https://lh3.googleusercontent.com/d/1UvWD-OJxR14vWw6vV6Qq5HfLSoTuqlgv", caption: "NFC Cards" },
+  { src: "https://lh3.googleusercontent.com/d/1WB7aSPY8sf4w2rFYB96WFBHzfpFurrlO", caption: "NFC Cards" },
+  { src: "https://lh3.googleusercontent.com/d/1YjtX2iQxeJ3dl0LEdax8NWrvpZrRvg_V", caption: "NFC Cards" },
+  { src: "https://lh3.googleusercontent.com/d/1wNyjjtAjt5nR53GKRHdPyCorB2-Zxkbd", caption: "NFC Cards" },
+  { src: "https://lh3.googleusercontent.com/d/11X2fJ5E_dNO5Gk8UzuonhLV-LsTYLJFT", caption: "NFC Cards" },
 ];
 
-const VIDEO = {
-  src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-  poster: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=800&q=80",
-  caption: "Behind the scenes",
-};
+const ID_CARDS: Slide[] = [
+  { src: "https://lh3.googleusercontent.com/d/1XX-Wdw2I8qmtIT-4vyQm2nmZ5Khl9eQC", caption: "ID Cards" },
+  { src: "https://lh3.googleusercontent.com/d/1gYhD388Z2JUK0MskbJOjELIIi_fGvfJ4", caption: "ID Cards" },
+  { src: "https://lh3.googleusercontent.com/d/1ejxhFbIzOF1hMA83bQt4erRzkYmcguOl", caption: "ID Cards" },
+];
+
+
+// const VIDEO = {
+//   src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+//   poster: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=800&q=80",
+//   caption: "ID Card",
+// };
 
 /* -------------------------------------------------------------------------- */
 /*  Shared card shell                                                         */
@@ -240,125 +255,125 @@ function ImageSlideshow({
 /*  Video card                                                                */
 /* -------------------------------------------------------------------------- */
 
-function VideoCard({ title }: { title: string }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const [muted, setMuted] = useState(true);
-  const { hovered, ref } = useHover<HTMLDivElement>();
+// function VideoCard({ title }: { title: string }) {
+//   const videoRef = useRef<HTMLVideoElement>(null);
+//   const [playing, setPlaying] = useState(false);
+//   const [muted, setMuted] = useState(true);
+//   const { hovered, ref } = useHover<HTMLDivElement>();
 
-  const toggle = () => {
-    const v = videoRef.current;
-    if (!v) return;
-    if (v.paused) v.play().catch(() => {});
-    else v.pause();
-  };
+//   const toggle = () => {
+//     const v = videoRef.current;
+//     if (!v) return;
+//     if (v.paused) v.play().catch(() => {});
+//     else v.pause();
+//   };
 
-  const toggleMute = () => {
-    const v = videoRef.current;
-    if (!v) return;
-    v.muted = !v.muted;
-    setMuted(v.muted);
-  };
+//   const toggleMute = () => {
+//     const v = videoRef.current;
+//     if (!v) return;
+//     v.muted = !v.muted;
+//     setMuted(v.muted);
+//   };
 
-  return (
-    <Card title={title}>
-      <Box ref={ref} pos="absolute" inset={0}>
-        <video
-          ref={videoRef}
-          src={VIDEO.src}
-          poster={VIDEO.poster}
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
-          onClick={toggle}
-          style={{ width: "100%", height: "100%", objectFit: "cover", cursor: "pointer", display: "block" }}
-        />
+//   return (
+//     <Card title={title}>
+//       <Box ref={ref} pos="absolute" inset={0}>
+//         <video
+//           ref={videoRef}
+//           src={VIDEO.src}
+//           poster={VIDEO.poster}
+//           muted
+//           loop
+//           playsInline
+//           preload="metadata"
+//           onPlay={() => setPlaying(true)}
+//           onPause={() => setPlaying(false)}
+//           onClick={toggle}
+//           style={{ width: "100%", height: "100%", objectFit: "cover", cursor: "pointer", display: "block" }}
+//         />
 
-        <div style={{ ...bottomFade, opacity: playing && !hovered ? 0 : 1, transition: "opacity 300ms ease" }} />
+//         <div style={{ ...bottomFade, opacity: playing && !hovered ? 0 : 1, transition: "opacity 300ms ease" }} />
 
-        {/* Big play button – only while paused */}
-        <UnstyledButton
-          onClick={toggle}
-          aria-label="Play video"
-          pos="absolute"
-          top="50%"
-          left="50%"
-          w={64}
-          h={64}
-          style={{
-            zIndex: 4,
-            borderRadius: "50%",
-            background: "rgba(255,255,255,0.9)",
-            display: "grid",
-            placeItems: "center",
-            transform: `translate(-50%, -50%) scale(${playing ? 0.7 : 1})`,
-            opacity: playing ? 0 : 1,
-            pointerEvents: playing ? "none" : "auto",
-            transition: `opacity 250ms ease, transform 350ms ${EASE}`,
-            boxShadow: "0 6px 20px rgba(0,0,0,0.35)",
-          }}
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="#111" style={{ marginLeft: 3 }}>
-            <path d="M8 5v14l11-7z" />
-          </svg>
-        </UnstyledButton>
+//         {/* Big play button – only while paused */}
+//         <UnstyledButton
+//           onClick={toggle}
+//           aria-label="Play video"
+//           pos="absolute"
+//           top="50%"
+//           left="50%"
+//           w={64}
+//           h={64}
+//           style={{
+//             zIndex: 4,
+//             borderRadius: "50%",
+//             background: "rgba(255,255,255,0.9)",
+//             display: "grid",
+//             placeItems: "center",
+//             transform: `translate(-50%, -50%) scale(${playing ? 0.7 : 1})`,
+//             opacity: playing ? 0 : 1,
+//             pointerEvents: playing ? "none" : "auto",
+//             transition: `opacity 250ms ease, transform 350ms ${EASE}`,
+//             boxShadow: "0 6px 20px rgba(0,0,0,0.35)",
+//           }}
+//         >
+//           <svg width="24" height="24" viewBox="0 0 24 24" fill="#111" style={{ marginLeft: 3 }}>
+//             <path d="M8 5v14l11-7z" />
+//           </svg>
+//         </UnstyledButton>
 
-        {/* Caption + controls */}
-        <Flex
-          pos="absolute"
-          left={16}
-          right={16}
-          bottom={16}
-          align="center"
-          justify="space-between"
-          style={{
-            zIndex: 4,
-            opacity: playing && !hovered ? 0 : 1,
-            transition: "opacity 300ms ease",
-          }}
-        >
-          <Text c="white" fz={20} fw={700} lh={1.2} style={{ textShadow: "0 2px 8px rgba(0,0,0,0.4)" }}>
-            {VIDEO.caption}
-          </Text>
+//         {/* Caption + controls */}
+//         <Flex
+//           pos="absolute"
+//           left={16}
+//           right={16}
+//           bottom={16}
+//           align="center"
+//           justify="space-between"
+//           style={{
+//             zIndex: 4,
+//             opacity: playing && !hovered ? 0 : 1,
+//             transition: "opacity 300ms ease",
+//           }}
+//         >
+//           <Text c="white" fz={20} fw={700} lh={1.2} style={{ textShadow: "0 2px 8px rgba(0,0,0,0.4)" }}>
+//             {VIDEO.caption}
+//           </Text>
 
-          <Flex gap={8}>
-            <UnstyledButton
-              onClick={toggle}
-              aria-label={playing ? "Pause video" : "Play video"}
-              w={32}
-              h={32}
-              c="white"
-              style={{ borderRadius: "50%", background: "rgba(0,0,0,0.45)", display: "grid", placeItems: "center" }}
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                {playing ? <path d="M6 5h4v14H6zM14 5h4v14h-4z" /> : <path d="M8 5v14l11-7z" />}
-              </svg>
-            </UnstyledButton>
-            <UnstyledButton
-              onClick={toggleMute}
-              aria-label={muted ? "Unmute video" : "Mute video"}
-              w={32}
-              h={32}
-              c="white"
-              style={{ borderRadius: "50%", background: "rgba(0,0,0,0.45)", display: "grid", placeItems: "center" }}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                {muted ? (
-                  <path d="M16.5 12A4.5 4.5 0 0 0 14 8v2.2l2.5 2.5V12zM19 12a7 7 0 0 1-.6 2.8l1.5 1.5A9 9 0 0 0 21 12a9 9 0 0 0-7-8.8v2.1A7 7 0 0 1 19 12zM4.3 3 3 4.3 7.7 9H3v6h4l5 5v-6.7l4.3 4.3a8 8 0 0 1-2.3 1.2v2.1a10 10 0 0 0 3.7-1.9l2 2 1.3-1.3L4.3 3zM12 4 9.9 6.1 12 8.2V4z" />
-                ) : (
-                  <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z" />
-                )}
-              </svg>
-            </UnstyledButton>
-          </Flex>
-        </Flex>
-      </Box>
-    </Card>
-  );
-}
+//           <Flex gap={8}>
+//             <UnstyledButton
+//               onClick={toggle}
+//               aria-label={playing ? "Pause video" : "Play video"}
+//               w={32}
+//               h={32}
+//               c="white"
+//               style={{ borderRadius: "50%", background: "rgba(0,0,0,0.45)", display: "grid", placeItems: "center" }}
+//             >
+//               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+//                 {playing ? <path d="M6 5h4v14H6zM14 5h4v14h-4z" /> : <path d="M8 5v14l11-7z" />}
+//               </svg>
+//             </UnstyledButton>
+//             <UnstyledButton
+//               onClick={toggleMute}
+//               aria-label={muted ? "Unmute video" : "Mute video"}
+//               w={32}
+//               h={32}
+//               c="white"
+//               style={{ borderRadius: "50%", background: "rgba(0,0,0,0.45)", display: "grid", placeItems: "center" }}
+//             >
+//               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+//                 {muted ? (
+//                   <path d="M16.5 12A4.5 4.5 0 0 0 14 8v2.2l2.5 2.5V12zM19 12a7 7 0 0 1-.6 2.8l1.5 1.5A9 9 0 0 0 21 12a9 9 0 0 0-7-8.8v2.1A7 7 0 0 1 19 12zM4.3 3 3 4.3 7.7 9H3v6h4l5 5v-6.7l4.3 4.3a8 8 0 0 1-2.3 1.2v2.1a10 10 0 0 0 3.7-1.9l2 2 1.3-1.3L4.3 3zM12 4 9.9 6.1 12 8.2V4z" />
+//                 ) : (
+//                   <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z" />
+//                 )}
+//               </svg>
+//             </UnstyledButton>
+//           </Flex>
+//         </Flex>
+//       </Box>
+//     </Card>
+//   );
+// }
 
 /* -------------------------------------------------------------------------- */
 /*  Layout – same Flex / space-between structure you started with             */
@@ -367,9 +382,10 @@ function VideoCard({ title }: { title: string }) {
 export default function MediaShowcase() {
   return (
     <Flex justify="space-between" wrap="wrap" gap="lg">
-      <ImageSlideshow title="Landscapes" slides={SLIDES_ONE} />
-      <ImageSlideshow title="Cityscapes" slides={SLIDES_TWO} interval={5500} />
-      <VideoCard title="Featured video" />
+      <ImageSlideshow title="Standee" slides={STANDEES} />
+      <ImageSlideshow title="NFC Card" slides={NFC_CARDS} interval={5500} />
+      <ImageSlideshow title="ID Card" slides={ID_CARDS} interval={5500} />
+      {/* <VideoCard title="ID Card" /> */}
     </Flex>
   );
 }

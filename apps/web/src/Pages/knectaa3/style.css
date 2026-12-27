@@ -1311,139 +1311,530 @@ section[id] {
   margin-left: 6px;
   font-family: "IBM Plex Mono", monospace;
 }
+.pricing-section {
+  position: relative;
+}
+.pricing-section .section-head {
+  margin-bottom: 28px;
+}
+.pricing-offer-banner {
+  position: relative;
+  overflow: hidden;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    rgba(245, 166, 35, 0.14),
+    rgba(193, 39, 45, 0.08)
+  );
+  border: 1px solid rgba(245, 166, 35, 0.42);
+  color: var(--indigo-deep);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  box-shadow: 0 10px 26px -14px rgba(245, 166, 35, 0.55);
+}
+.pricing-offer-banner strong {
+  color: var(--stamp);
+  font-weight: 700;
+}
+.pricing-offer-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--stamp);
+  color: #fff;
+  flex-shrink: 0;
+  animation: priceDotPulse 2.2s ease-in-out infinite;
+}
 .pricing-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 28px;
-  align-items: start;
-}
-@media (max-width: 900px) {
-  .pricing-grid {
-    grid-template-columns: 1fr;
-    max-width: 400px;
-    margin: 0 auto;
-  }
+  align-items: stretch;
 }
 .flip-card {
-  perspective: 1500px;
-  height: 460px;
+  perspective: 1600px;
+  height: auto;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.flip-card.featured {
+  transform: translateY(-10px);
+}
+@media (hover: hover) {
+  .flip-card:hover {
+    transform: translateY(-6px);
+  }
+  .flip-card.featured:hover {
+    transform: translateY(-16px);
+  }
 }
 .flip-inner {
   position: relative;
+  display: grid;
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.72s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .flip-inner.flipped {
   transform: rotateY(180deg);
 }
+.flip-inner.flipped .flip-front {
+  pointer-events: none;
+}
+.flip-inner:not(.flipped) .flip-back {
+  pointer-events: none;
+}
 .flip-front,
 .flip-back {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
+  position: relative;
   backface-visibility: hidden;
-  border-radius: var(--radius-md);
-  padding: 32px 28px;
+  -webkit-backface-visibility: hidden;
+  border-radius: 20px;
+  padding: 32px 26px 26px;
   background: #fff;
-  border: 1px solid var(--line);
+  border: 1px solid rgba(24, 43, 77, 0.11);
+  box-shadow: 0 18px 40px -28px rgba(15, 29, 53, 0.32);
   display: flex;
   flex-direction: column;
+  text-align: left;
+}
+.plan-accent-bar {
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 18px;
+  height: 4px;
+  border-radius: 0 0 999px 999px;
+  background: linear-gradient(90deg, #94a3b8, #cbd5e1);
+}
+.plan-gold .plan-accent-bar {
+  background: linear-gradient(90deg, #f5a623, #ffc85c, #d98218);
+  left: 0;
+  right: 0;
+  height: 5px;
+  border-radius: 18px 18px 0 0;
+}
+.plan-platinum .plan-accent-bar {
+  background: linear-gradient(90deg, #182b4d, #3b5998, #182b4d);
 }
 .flip-card.featured .flip-front,
 .flip-card.featured .flip-back {
   border: 2px solid var(--marigold);
-  box-shadow: var(--shadow);
+  background: linear-gradient(180deg, #fffdf7 0%, #ffffff 34%);
+  box-shadow: 0 28px 60px -26px rgba(245, 166, 35, 0.42),
+    0 18px 36px -22px rgba(15, 29, 53, 0.25);
 }
 .flip-back {
   transform: rotateY(180deg);
-  overflow-y: auto;
 }
 .price-badge {
   position: absolute;
-  top: -13px;
+  top: -15px;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--marigold);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  background: linear-gradient(135deg, #f5a623, #ffb938);
   color: var(--indigo-deep);
   font-family: "IBM Plex Mono", monospace;
-  font-size: 0.65rem;
+  font-size: 0.67rem;
   font-weight: 700;
-  padding: 5px 14px;
-  border-radius: 20px;
+  padding: 6px 14px;
+  border-radius: 999px;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.9px;
+  box-shadow: 0 10px 22px -8px rgba(245, 166, 35, 0.72);
 }
-.flip-front h3,
-.flip-back h4 {
-  font-size: 1.3rem;
+.plan-header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 6px;
+  margin-bottom: 20px;
+}
+.plan-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(100, 116, 139, 0.12);
+  color: #475569;
+  border: 1px solid rgba(100, 116, 139, 0.18);
+}
+.plan-icon-sm {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+}
+.plan-gold .plan-icon {
+  background: rgba(245, 166, 35, 0.16);
+  color: #b4690e;
+  border-color: rgba(245, 166, 35, 0.35);
+}
+.plan-platinum .plan-icon {
+  background: rgba(24, 43, 77, 0.1);
+  color: var(--indigo);
+  border-color: rgba(24, 43, 77, 0.18);
+}
+.plan-header-text h3 {
+  font-size: 1.42rem;
+  color: var(--indigo-deep);
+  line-height: 1.15;
 }
 .price-tagline {
-  font-size: 0.85rem;
-  opacity: 0.65;
-  margin: 6px 0 20px;
+  font-size: 0.84rem;
+  color: rgba(28, 26, 21, 0.6);
+  margin: 3px 0 0;
+}
+.price-block {
+  padding: 18px 18px 16px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #f8f6f0, #f3efe4);
+  border: 1px solid rgba(24, 43, 77, 0.08);
+  margin-bottom: 20px;
+}
+.plan-gold .price-block {
+  background: linear-gradient(
+    145deg,
+    rgba(245, 166, 35, 0.12),
+    rgba(255, 200, 92, 0.08)
+  );
+  border-color: rgba(245, 166, 35, 0.28);
+}
+.plan-platinum .price-block {
+  background: linear-gradient(
+    145deg,
+    rgba(24, 43, 77, 0.06),
+    rgba(46, 69, 113, 0.04)
+  );
+  border-color: rgba(24, 43, 77, 0.12);
+}
+.price-compare {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+.price-original {
+  position: relative;
+  display: inline-block;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: rgba(28, 26, 21, 0.45);
+  padding: 0 3px;
+}
+.price-strike {
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: 50%;
+  height: 2.6px;
+  background: #e02424;
+  border-radius: 999px;
+  transform-origin: left center;
+  box-shadow: 0 0 8px rgba(224, 36, 36, 0.35);
+  pointer-events: none;
+}
+.price-off-badge {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  background: linear-gradient(135deg, #e02424, #b91c1c);
+  color: #fff;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.65px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  box-shadow: 0 6px 14px -4px rgba(193, 39, 45, 0.5);
+}
+.price-off-badge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  animation: priceBadgeShimmer 3.2s ease-in-out infinite;
 }
 .price-amount {
   display: flex;
   align-items: baseline;
   gap: 6px;
-  margin-bottom: 6px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
 }
 .price-num {
   font-family: "IBM Plex Mono", monospace;
   font-weight: 700;
-  font-size: 2.2rem;
-  color: var(--indigo);
+  font-size: clamp(2rem, 3vw, 2.55rem);
+  color: var(--indigo-deep);
+  letter-spacing: -0.025em;
+  line-height: 1.05;
 }
 .price-period {
-  font-size: 0.85rem;
-  opacity: 0.6;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: rgba(24, 43, 77, 0.58);
 }
-.price-billed {
+.price-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.price-per-month {
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: rgba(24, 43, 77, 0.65);
+}
+.price-savings {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(46, 125, 50, 0.1);
+  color: var(--veg);
+  border: 1px solid rgba(46, 125, 50, 0.22);
   font-size: 0.74rem;
-  opacity: 0.5;
-  margin-bottom: 22px;
-  min-height: 1.1em;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.price-savings-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--veg);
+  animation: priceDotPulse 2s ease-in-out infinite;
+}
+.price-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+  flex: 1;
+}
+.price-preview li,
+.price-features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.88rem;
+  line-height: 1.42;
+  color: rgba(28, 26, 21, 0.86);
+}
+.preview-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(245, 166, 35, 0.16);
+  color: #b4690e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.plan-platinum .preview-check {
+  background: rgba(24, 43, 77, 0.1);
+  color: var(--indigo);
+}
+.preview-more {
+  font-size: 0.78rem !important;
+  font-weight: 600;
+  color: rgba(24, 43, 77, 0.56) !important;
+  padding-left: 30px;
 }
 .flip-trigger {
   margin-top: auto;
   color: var(--indigo);
   font-weight: 600;
-  font-size: 0.85rem;
-  display: inline-flex;
+  font-size: 0.88rem;
+  display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  align-self: flex-start;
   background: none;
   border: 0;
+  min-height: 44px;
+}
+.flip-trigger-cta {
+  width: 100%;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: rgba(24, 43, 77, 0.05);
+  border: 1px solid rgba(24, 43, 77, 0.14);
+  color: var(--indigo-deep);
+  transition: background 0.25s, border-color 0.25s, color 0.25s, transform 0.2s;
+}
+.flip-trigger-cta:hover {
+  background: var(--indigo);
+  border-color: var(--indigo);
+  color: #fff;
+}
+.flip-trigger-cta.is-featured {
+  background: linear-gradient(135deg, #f5a623, #ffbe42);
+  border-color: transparent;
+  color: var(--indigo-deep);
+  box-shadow: 0 12px 24px -10px rgba(245, 166, 35, 0.7);
+}
+.flip-trigger-cta.is-featured:hover {
+  background: linear-gradient(135deg, #e59615, #f5a623);
+  border-color: transparent;
+  color: var(--indigo-deep);
 }
 .flip-trigger svg {
-  transition: transform 0.4s;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .flip-trigger:hover svg {
   transform: rotate(180deg);
 }
-.price-features {
-  margin: 16px 0 22px;
-  flex: 1;
-}
-.price-features li {
+.plan-back-head {
   display: flex;
-  gap: 10px;
-  font-size: 0.87rem;
-  margin-bottom: 12px;
-  line-height: 1.4;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed var(--line);
 }
-.price-features li svg {
-  color: var(--marigold);
-  margin-top: 3px;
-  flex-shrink: 0;
+.plan-back-head h4 {
+  font-size: 1.18rem;
+  color: var(--indigo-deep);
+  line-height: 1.2;
+}
+.plan-back-price {
+  margin-top: 2px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.78rem;
+  color: rgba(24, 43, 77, 0.78);
+}
+.plan-back-old {
+  text-decoration: line-through;
+  text-decoration-color: #e02424;
+  text-decoration-thickness: 1.8px;
+  opacity: 0.55;
+  margin-right: 4px;
+}
+.price-features {
+  margin: 18px 0 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  flex: 1;
+  list-style: none;
+  padding: 0;
 }
 .flip-back-btn {
-  margin-top: 10px;
-  font-size: 0.78rem;
-  opacity: 0.6;
+  margin-top: 8px;
+  font-size: 0.8rem;
+  opacity: 0.65;
   align-self: center;
+  min-height: 36px;
+}
+.flip-back-btn:hover {
+  opacity: 1;
+}
+@media (max-width: 1024px) {
+  .pricing-grid {
+    gap: 20px;
+  }
+  .flip-front,
+  .flip-back {
+    padding: 28px 22px 22px;
+  }
+}
+@media (max-width: 900px) {
+  .pricing-offer-banner {
+    font-size: 0.76rem;
+    padding: 8px 14px;
+    margin-bottom: 36px;
+    text-align: left;
+  }
+  .pricing-grid {
+    grid-template-columns: 1fr;
+    max-width: 440px;
+    margin: 0 auto;
+    gap: 28px;
+  }
+  .flip-card.featured {
+    transform: none;
+  }
+  @media (hover: hover) {
+    .flip-card.featured:hover {
+      transform: translateY(-4px);
+    }
+  }
+}
+@media (max-width: 420px) {
+  .flip-front,
+  .flip-back {
+    padding: 26px 18px 20px;
+  }
+  .price-block {
+    padding: 15px 14px 14px;
+  }
+  .price-num {
+    font-size: 2rem;
+  }
+  .price-meta-row {
+    align-items: flex-start;
+  }
+}
+@keyframes priceBadgeShimmer {
+  0%,
+  40% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(140%);
+  }
+}
+@keyframes priceDotPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.38);
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .price-off-badge::after,
+  .price-savings-dot,
+  .pricing-offer-icon {
+    animation: none;
+  }
 }
 .faq-wrap {
   max-width: 720px;
