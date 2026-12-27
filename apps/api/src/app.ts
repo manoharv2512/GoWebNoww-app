@@ -7,6 +7,8 @@ import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 import { pinoHttp } from "pino-http";
 import { allowedOrigins, env } from "./config/env.js";
+import { docsRouter } from "./docs/docs.routes.js";
+import { openApiSpec } from "./docs/openapi.js";
 import { authRouter } from "./features/auth/auth.routes.js";
 import { contactLeadRouter } from "./features/contactLeads/contactLead.routes.js";
 import { demoRequestRouter } from "./features/demoRequests/demoRequest.routes.js";
@@ -65,6 +67,10 @@ export function createApp() {
   app.use("/api/demo-requests", demoRequestRouter);
   app.use("/api/newsletter", newsletterRouter);
   app.use("/api/contact-leads", contactLeadRouter);
+  app.get("/api/docs.json", (_req, res) => {
+    res.json(openApiSpec);
+  });
+  app.use("/api/docs", docsRouter);
 
   app.use("/api", notFound);
 
