@@ -15,6 +15,7 @@ import { demoRequestRouter } from "./features/demoRequests/demoRequest.routes.js
 import { homeRouter } from "./features/home/home.routes.js";
 import { newsletterRouter } from "./features/newsletter/newsletter.routes.js";
 import { logger } from "./lib/logger.js";
+import { HttpError } from "./lib/httpError.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { notFound } from "./middleware/notFound.js";
 import { healthRouter } from "./routes/health.routes.js";
@@ -36,18 +37,26 @@ export function createApp() {
     }),
   );
 
-  app.use(
+  // Only apply CORS to API routes, and always allow same-origin requests
+  // so static assets (JS/CSS/images) and the served SPA are never blocked.
+  app.use("/api", (req, res, next) => {
+    const selfOrigin = `${req.protocol}://${req.get("host")}`;
     cors({
       origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
+        if (
+          !origin ||
+          origin === selfOrigin ||
+          allowedOrigins.includes("*") ||
+          allowedOrigins.includes(origin)
+        ) {
           callback(null, true);
           return;
         }
-        callback(new Error(`Origin ${origin} is not allowed by CORS`));
+        callback(new HttpError(403, `Origin ${origin} is not allowed by CORS`));
       },
       credentials: true,
-    }),
-  );
+    })(req, res, next);
+  });
 
   app.use(express.json({ limit: "1mb" }));
   app.use(
