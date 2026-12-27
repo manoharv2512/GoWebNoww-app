@@ -1,5 +1,13 @@
-import { IconCheck, IconRotate } from "@tabler/icons-react";
-import { useState } from "react";
+import {
+  IconCheck,
+  IconCrown,
+  IconDiamond,
+  IconFlame,
+  IconRotate,
+  IconSparkles,
+} from "@tabler/icons-react";
+import { animate, motion, useInView, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../../../localization";
 import { SectionTag } from "./SectionTag";
 
@@ -9,10 +17,13 @@ type Props = {
 
 const plans = [
   {
+    id: "silver",
     name: "Silver",
     tagline: "Online pehchaan banayein",
-    monthly: 999,
-    annual: 799,
+    originalPrice: 7320,
+    price: 3660,
+    discountLabel: "50% OFF",
+    Icon: IconSparkles,
     features: [
       "Digital presence mini-website",
       "1 dynamic QR code",
@@ -21,11 +32,14 @@ const plans = [
     ],
   },
   {
+    id: "gold",
     name: "Gold",
     tagline: "Pehchaan bhi, payment bhi",
-    monthly: 2499,
-    annual: 1999,
+    originalPrice: 12000,
+    price: 5999,
+    discountLabel: "50% OFF",
     featured: true,
+    Icon: IconCrown,
     features: [
       "Everything in Silver",
       "Premium NFC business card",
@@ -35,10 +49,13 @@ const plans = [
     ],
   },
   {
+    id: "platinum",
     name: "Platinum",
     tagline: "Poora shop OS",
-    monthly: 4999,
-    annual: 3999,
+    originalPrice: 19999,
+    price: 9999,
+    discountLabel: "50% OFF",
+    Icon: IconDiamond,
     features: [
       "Everything in Gold",
       "Smart NFC standee & tap display",
@@ -49,15 +66,42 @@ const plans = [
   },
 ];
 
+function AnimatedPrice({
+  value,
+  delay = 0,
+}: {
+  value: number;
+  delay?: number;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.35 });
+  const reducedMotion = useReducedMotion();
+  const [display, setDisplay] = useState(value);
+
+  useEffect(() => {
+    if (!inView || reducedMotion) return;
+    const controls = animate(0, value, {
+      duration: 1.05,
+      delay,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (latest) => setDisplay(Math.round(latest)),
+    });
+    return () => controls.stop();
+  }, [inView, reducedMotion, value, delay]);
+
+  return (
+    <span ref={ref} className="price-num">
+      ₹{display.toLocaleString("en-IN")}
+    </span>
+  );
+}
+
 export default function Pricing({ onStart }: Props) {
   const { strings } = useLanguage();
-
-  const [annual, setAnnual] = useState(false);
-
   const [flipped, setFlipped] = useState<Record<string, boolean>>({});
 
   return (
-    <section className="section on-paper" id="pricing">
+    <section className="section on-paper pricing-section" id="pricing">
       <div className="container">
         <div className="section-head reveal-3d">
           <SectionTag>{strings.pricingTag}</SectionTag>
@@ -67,61 +111,158 @@ export default function Pricing({ onStart }: Props) {
           <p>{strings.pricingDescription}</p>
         </div>
 
-        <div className="pricing-toggle">
-          <span>{strings.monthly}</span>
-
-          <button
-            className={`toggle-switch ${annual ? "active" : ""}`}
-            onClick={() => setAnnual((value) => !value)}
-            role="switch"
-            aria-checked={annual}
-          >
-            <span className="toggle-knob" />
-          </button>
-
-          <span>
-            {strings.annual} <span className="save-tag">{strings.save20}</span>
+        <motion.div
+          className="pricing-offer-banner"
+          initial={{ opacity: 0, y: 14, scale: 0.96 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, amount: 0.5 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <span className="pricing-offer-icon" aria-hidden="true">
+            <IconFlame size={15} />
           </span>
-        </div>
+          <span>
+            Limited-Time Launch Offer ·{" "}
+            <strong>Flat 50% OFF on annual plans</strong>
+          </span>
+        </motion.div>
 
         <div className="pricing-grid">
-          {plans.map((plan) => {
+          {plans.map((plan, index) => {
             const isFlipped = !!flipped[plan.name];
-
-            const price = annual ? plan.annual : plan.monthly;
+            const savings = plan.originalPrice - plan.price;
+            const perMonth = Math.round(plan.price / 12);
+            const previewFeatures = plan.features.slice(0, 3);
+            const extraCount = Math.max(
+              0,
+              plan.features.length - previewFeatures.length
+            );
+            const TierIcon = plan.Icon;
 
             return (
-              <div
-                className={`flip-card ${
+              <motion.div
+                className={`flip-card plan-${plan.id} ${
                   plan.featured ? "featured" : ""
-                } reveal-3d`}
+                }`}
                 key={plan.name}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{
+                  duration: 0.6,
+                  delay: index * 0.1,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
               >
                 <div className={`flip-inner ${isFlipped ? "flipped" : ""}`}>
                   {/* FRONT */}
                   <div className="flip-front">
+                    <span className="plan-accent-bar" aria-hidden="true" />
                     {plan.featured && (
-                      <span className="price-badge">{strings.mostPopular}</span>
+                      <span className="price-badge">
+                        <IconCrown size={13} aria-hidden="true" />
+                        {strings.mostPopular}
+                      </span>
                     )}
 
-                    <h3>{plan.name}</h3>
-
-                    <p className="price-tagline">{plan.tagline}</p>
-
-                    <div className="price-amount">
-                      <span className="price-num">
-                        ₹{price.toLocaleString("en-IN")}
+                    <div className="plan-header">
+                      <span className="plan-icon" aria-hidden="true">
+                        <TierIcon size={22} stroke={1.9} />
                       </span>
-
-                      <span className="price-period">/month</span>
+                      <div className="plan-header-text">
+                        <h3>{plan.name}</h3>
+                        <p className="price-tagline">{plan.tagline}</p>
+                      </div>
                     </div>
 
-                    <p className="price-billed">
-                      {annual ? strings.billedAnnually : "\u00A0"}
-                    </p>
+                    <div className="price-block">
+                      <div className="price-compare">
+                        <span className="price-original">
+                          ₹{plan.originalPrice.toLocaleString("en-IN")}
+                          <motion.span
+                            className="price-strike"
+                            aria-hidden="true"
+                            initial={{ scaleX: 0, y: "-50%", rotate: -8 }}
+                            whileInView={{ scaleX: 1, y: "-50%", rotate: -8 }}
+                            viewport={{ once: true, amount: 0.35 }}
+                            transition={{
+                              duration: 0.55,
+                              delay: 0.28 + index * 0.12,
+                              ease: [0.22, 1, 0.36, 1],
+                            }}
+                          />
+                        </span>
+
+                        <motion.span
+                          className="price-off-badge"
+                          initial={{ opacity: 0, scale: 0.72, y: 4 }}
+                          whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                          viewport={{ once: true, amount: 0.35 }}
+                          transition={{
+                            type: "spring",
+                            stiffness: 380,
+                            damping: 20,
+                            delay: 0.42 + index * 0.12,
+                          }}
+                        >
+                          {plan.discountLabel}
+                        </motion.span>
+                      </div>
+
+                      <div className="price-amount">
+                        <AnimatedPrice
+                          value={plan.price}
+                          delay={index * 0.12}
+                        />
+                        <span className="price-period">/year</span>
+                      </div>
+
+                      <div className="price-meta-row">
+                        <span className="price-per-month">
+                          Just ₹{perMonth.toLocaleString("en-IN")}/month
+                        </span>
+                        <motion.span
+                          className="price-savings"
+                          initial={{ opacity: 0, y: 6 }}
+                          whileInView={{ opacity: 1, y: 0 }}
+                          viewport={{ once: true, amount: 0.35 }}
+                          transition={{
+                            duration: 0.45,
+                            delay: 0.55 + index * 0.12,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                        >
+                          <span
+                            className="price-savings-dot"
+                            aria-hidden="true"
+                          />
+                          Save ₹{savings.toLocaleString("en-IN")}
+                        </motion.span>
+                      </div>
+                    </div>
+
+                    <ul className="price-preview">
+                      {previewFeatures.map((feature) => (
+                        <li key={feature}>
+                          <span className="preview-check" aria-hidden="true">
+                            <IconCheck size={14} stroke={2.6} />
+                          </span>
+                          <span>{feature}</span>
+                        </li>
+                      ))}
+                      {extraCount > 0 && (
+                        <li className="preview-more">
+                          + {extraCount} more{" "}
+                          {extraCount === 1 ? "benefit" : "benefits"} inside
+                        </li>
+                      )}
+                    </ul>
 
                     <button
-                      className="flip-trigger"
+                      type="button"
+                      className={`flip-trigger flip-trigger-cta ${
+                        plan.featured ? "is-featured" : ""
+                      }`}
                       onClick={() =>
                         setFlipped((current) => ({
                           ...current,
@@ -129,28 +270,46 @@ export default function Pricing({ onStart }: Props) {
                         }))
                       }
                     >
-                      {strings.seeBenefits}
-
-                      <IconRotate />
+                      <span>{strings.seeBenefits}</span>
+                      <IconRotate size={18} />
                     </button>
                   </div>
 
                   {/* BACK */}
                   <div className="flip-back">
-                    <h4>
-                      {plan.name} {strings.planBenefits}
-                    </h4>
+                    <span className="plan-accent-bar" aria-hidden="true" />
+                    <div className="plan-back-head">
+                      <span className="plan-icon plan-icon-sm" aria-hidden="true">
+                        <TierIcon size={18} stroke={2} />
+                      </span>
+                      <div>
+                        <h4>
+                          {plan.name} {strings.planBenefits}
+                        </h4>
+                        <p className="plan-back-price">
+                          <span className="plan-back-old">
+                            ₹{plan.originalPrice.toLocaleString("en-IN")}
+                          </span>{" "}
+                          <strong>
+                            ₹{plan.price.toLocaleString("en-IN")}/year
+                          </strong>
+                        </p>
+                      </div>
+                    </div>
 
                     <ul className="price-features">
                       {plan.features.map((feature) => (
                         <li key={feature}>
-                          <IconCheck />
-                          {feature}
+                          <span className="preview-check" aria-hidden="true">
+                            <IconCheck size={14} stroke={2.6} />
+                          </span>
+                          <span>{feature}</span>
                         </li>
                       ))}
                     </ul>
 
                     <button
+                      type="button"
                       className={`btn ${
                         plan.featured ? "btn-primary" : "btn-outline"
                       } btn-block`}
@@ -160,6 +319,7 @@ export default function Pricing({ onStart }: Props) {
                     </button>
 
                     <button
+                      type="button"
                       className="flip-trigger flip-back-btn"
                       onClick={() =>
                         setFlipped((current) => ({
@@ -172,7 +332,7 @@ export default function Pricing({ onStart }: Props) {
                     </button>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>
