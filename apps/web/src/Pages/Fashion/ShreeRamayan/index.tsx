@@ -10,9 +10,7 @@ import {
 import {
   BASE_PATH,
   GROUP_FILTERS,
-  HERO_HEADLINE,
   HERO_PANELS,
-  MARQUEE_ITEMS,
   PRODUCTS,
   REVIEWS,
   REVIEW_AVATAR_GRADIENTS,
@@ -30,6 +28,7 @@ import {
   type GroupFilterId,
   type IconName,
 } from "./data";
+import { useSrvLanguage } from "./localization";
 import { useModal, usePageHead } from "./hooks";
 import {
   ActionButton,
@@ -44,9 +43,11 @@ import {
   Reveal,
   ScrollProgress,
   SectionHeading,
+  SrvLanguageProvider,
   ZariStrip,
 } from "./shared";
 import "./shreeRamayan.css";
+import GoogleReviewIcon from "../../../components/common/GoogleReviewIcon";
 
 /* ==========================================================================
    Intro Overlay
@@ -131,18 +132,29 @@ const WORD_VARIANTS = {
 };
 
 function HeroHeadline() {
+  const { strings, language } = useSrvLanguage();
+  const [introDone, setIntroDone] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIntroDone(true), 3200);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
     <h1
-      aria-label={HERO_HEADLINE.map((line) => line.words.join(" ")).join(" ")}
+      key={language}
+      aria-label={strings.hero.headline
+        .map((line) => line.words.join(" "))
+        .join(" ")}
       className="font-display text-[length:clamp(2.9rem,8.2vw,6.6rem)] font-medium leading-[.95] tracking-tight text-ivory"
     >
-      {HERO_HEADLINE.map((line, lineIndex) => (
+      {strings.hero.headline.map((line, lineIndex) => (
         <motion.span
           key={lineIndex}
           aria-hidden="true"
           custom={lineIndex}
           variants={LINE_VARIANTS}
-          initial="hidden"
+          initial={introDone ? false : "hidden"}
           animate="show"
           className="block"
         >
@@ -155,7 +167,7 @@ function HeroHeadline() {
                 variants={WORD_VARIANTS}
                 className={cn(
                   "inline-block",
-                  line.accent && "italic text-zari-soft"
+                  line.accent && "italic text-zari-soft",
                 )}
               >
                 {word}
@@ -170,6 +182,7 @@ function HeroHeadline() {
 
 function Hero() {
   const { openVisit } = useModal();
+  const { strings } = useSrvLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const [videoReady, setVideoReady] = useState(false);
 
@@ -193,7 +206,7 @@ function Hero() {
         style={{ y: bgY, scale: bgScale }}
         className={cn(
           "absolute inset-0 -z-20 transition-opacity duration-1000",
-          videoReady ? "opacity-25" : "opacity-100"
+          videoReady ? "opacity-25" : "opacity-100",
         )}
         aria-hidden="true"
       >
@@ -231,7 +244,7 @@ function Hero() {
         <video
           className={cn(
             "absolute inset-0 -z-10 h-full w-full object-cover transition-opacity duration-1000",
-            videoReady ? "opacity-75" : "opacity-0"
+            videoReady ? "opacity-75" : "opacity-0",
           )}
           autoPlay
           muted
@@ -265,15 +278,25 @@ function Hero() {
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 1.9, duration: 0.8 }}
-            className="mb-7 flex flex-wrap items-center gap-x-4 gap-y-2"
+            className="mb-7 flex flex-col gap-2"
           >
-            <span className="h-px w-10 bg-zari" />
-            <span className="font-deva text-lg text-zari-soft">
-              {STORE.nameDevanagari}
-            </span>
-            <span className="text-[11px] uppercase tracking-[.3em] text-white/55">
-              · {STORE.city}
-            </span>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <span className="h-px w-10 bg-zari" />
+              <span className="font-deva text-lg text-zari-soft">
+                {STORE.nameDevanagari}
+              </span>
+              <span className="text-[11px] uppercase tracking-[.3em] text-white/55">
+                · {STORE.city}
+              </span>
+            </div>
+            <p className="flex max-w-xl items-start gap-2 text-xs leading-relaxed tracking-wide text-white/60">
+              <Icon
+                name="map-pin"
+                size={14}
+                className="mt-0.5 shrink-0 text-zari"
+              />
+              <span>{strings.hero.address}</span>
+            </p>
           </motion.div>
 
           <HeroHeadline />
@@ -284,9 +307,7 @@ function Hero() {
             transition={{ delay: 2.9, duration: 0.9 }}
             className="mt-7 max-w-xl text-base leading-relaxed text-white/75 md:text-lg"
           >
-            Bridal lehengas, handloom silk sarees, regal sherwanis and festive
-            couture — chosen with care for the celebrations your family will talk
-            about for years.
+            {strings.hero.description}
           </motion.p>
 
           <motion.div
@@ -295,15 +316,21 @@ function Hero() {
             transition={{ delay: 3.1, duration: 0.9 }}
             className="mt-9 flex flex-col gap-3 sm:flex-row"
           >
-            <ActionButton as="a" href="#collections" size="lg">
-              Explore Collections <Icon name="arrow-right" size={18} />
+            <ActionButton
+              as="a"
+              href="https://maps.app.goo.gl/EpaFHeCahucAtHju6"
+              target="_blank"
+              rel="noopener noreferrer"
+              size="lg"
+            >
+              {strings.hero.googleReview} <GoogleReviewIcon size={20} />
             </ActionButton>
             <ActionButton
               variant="ghost"
               size="lg"
               onClick={() => openVisit("general")}
             >
-              <Icon name="calendar" size={18} /> Book a Store Visit
+              <Icon name="calendar" size={18} /> {strings.hero.bookStoreVisit}
             </ActionButton>
           </motion.div>
 
@@ -313,11 +340,7 @@ function Hero() {
             transition={{ delay: 3.4, duration: 1 }}
             className="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-[13px] text-white/60"
           >
-            {[
-              "Men's · Ladies' · Kids' · Ethnic wear",
-              "Bridal & styling appointments",
-              "WhatsApp enquiries welcome",
-            ].map((item) => (
+            {strings.hero.highlights.map((item) => (
               <li key={item} className="flex items-center gap-2">
                 <span className="text-zari">✦</span> {item}
               </li>
@@ -328,13 +351,13 @@ function Hero() {
 
       <motion.a
         href="#collections"
-        aria-label="Scroll to collections"
+        aria-label={strings.hero.scroll}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 3.6 }}
         className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[10px] uppercase tracking-[.35em] text-white/45 md:flex"
       >
-        Scroll
+        {strings.hero.scroll}
         <span className="relative block h-10 w-px overflow-hidden bg-white/20">
           <motion.span
             className="absolute inset-x-0 top-0 h-4 bg-zari"
@@ -352,7 +375,8 @@ function Hero() {
    ========================================================================== */
 
 function Marquee() {
-  const repeated = [...MARQUEE_ITEMS, ...MARQUEE_ITEMS];
+  const { strings } = useSrvLanguage();
+  const repeated = [...strings.marqueeItems, ...strings.marqueeItems];
   return (
     <div
       className="relative overflow-hidden border-y border-zari/30 bg-wine py-5"
@@ -384,8 +408,13 @@ function SectionCard({
   section: CollectionSection;
   index: number;
 }) {
+  const { strings } = useSrvLanguage();
   const items = getSectionProducts(section.id);
   const minPrice = items.length ? Math.min(...items.map((p) => p.price)) : 0;
+  const loc = strings.sections[section.id];
+  const label = loc?.label ?? section.label;
+  const blurb = loc?.blurb ?? section.blurb;
+  const badge = loc?.badge ?? section.badge;
 
   return (
     <motion.li
@@ -401,28 +430,28 @@ function SectionCard({
       <Link
         to={`${BASE_PATH}/collections/${section.id}`}
         draggable={false}
-        aria-label={`Explore ${section.label} (${items.length} varieties)`}
+        aria-label={`${label} (${items.length})`}
         className="group flex h-full w-full flex-col text-left outline-none"
       >
         <span className="relative block aspect-[4/5] w-full shrink-0 overflow-hidden rounded-2xl bg-sand shadow-[0_14px_30px_-20px_rgba(26,10,18,.55)] transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-[0_34px_50px_-24px_rgba(107,18,48,.6)] group-focus-visible:-translate-y-2 group-focus-visible:ring-2 group-focus-visible:ring-zari">
           <FabricArt
             pattern={section.art.pattern}
             palette={section.art.palette}
-            title={section.label}
+            title={label}
             className="h-full w-full transition-transform duration-[900ms] ease-out group-hover:scale-[1.12]"
           />
           <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-ink/80 px-3 py-1 text-[10px] font-semibold uppercase tracking-[.18em] text-zari-soft backdrop-blur">
             <span>{section.number}</span>
-            {section.badge && (
+            {badge && (
               <>
                 <span aria-hidden="true">·</span>
-                <span>{section.badge}</span>
+                <span>{badge}</span>
               </>
             )}
           </span>
           <span className="absolute inset-x-0 bottom-0 flex translate-y-full items-center justify-between bg-gradient-to-t from-ink/90 via-ink/55 to-transparent px-4 pb-4 pt-12 text-ivory transition-transform duration-500 group-hover:translate-y-0 group-focus-visible:translate-y-0 [@media(hover:none)]:translate-y-0">
             <span className="text-xs font-medium uppercase tracking-[.2em]">
-              View varieties
+              {strings.collections.viewVarieties}
             </span>
             <span className="grid h-9 w-9 place-items-center rounded-full bg-zari text-ink">
               <Icon name="arrow-right" size={17} />
@@ -432,17 +461,18 @@ function SectionCard({
 
         <span className="mt-4 flex flex-1 flex-col px-1">
           <span className="block text-[10px] font-semibold uppercase tracking-[.22em] text-ink/45">
-            {items.length} {items.length === 1 ? "variety" : "varieties"}
+            {items.length}{" "}
+            {items.length === 1
+              ? strings.collections.variety
+              : strings.collections.varieties}
           </span>
           <span className="mt-1 block font-display text-[1.65rem] font-medium leading-tight">
-            {section.label}
+            {label}
           </span>
-          <span className="mt-1 line-clamp-2 text-sm text-ink/55">
-            {section.blurb}
-          </span>
+          <span className="mt-1 line-clamp-2 text-sm text-ink/55">{blurb}</span>
           {minPrice > 0 && (
             <span className="mt-auto block pt-2 font-semibold text-rani">
-              Starting {formatINR(minPrice)}
+              {strings.collections.starting} {formatINR(minPrice)}
             </span>
           )}
         </span>
@@ -453,6 +483,7 @@ function SectionCard({
 
 function Collections() {
   const { openCatalog } = useModal();
+  const { strings } = useSrvLanguage();
   const [group, setGroup] = useState<GroupFilterId>("all");
   const trackRef = useRef<HTMLUListElement>(null);
   const dragRef = useRef({
@@ -498,7 +529,10 @@ function Collections() {
   const scrollByPage = (direction: number) => {
     const el = trackRef.current;
     if (!el) return;
-    el.scrollBy({ left: direction * el.clientWidth * 0.85, behavior: "smooth" });
+    el.scrollBy({
+      left: direction * el.clientWidth * 0.85,
+      behavior: "smooth",
+    });
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLUListElement>) => {
@@ -537,15 +571,15 @@ function Collections() {
     <section id="collections" className="relative bg-ivory py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-5 md:px-8">
         <SectionHeading
-          eyebrow="Highlighted Collections"
-          title="Our 10 Store"
-          accent="Sections"
-          subtitle="From heritage sarees and Raymond suiting to kids' wardrobes, winter layers and bridal handbags — select any section to explore every variety."
+          eyebrow={strings.collections.eyebrow}
+          title={strings.collections.title}
+          accent={strings.collections.accent}
+          subtitle={strings.collections.subtitle}
         />
 
         <div
           role="group"
-          aria-label="Filter collection sections"
+          aria-label={strings.collections.title}
           className="no-scrollbar mt-12 flex justify-start gap-2 overflow-x-auto pb-1 md:justify-center"
         >
           {GROUP_FILTERS.map((option) => {
@@ -565,7 +599,7 @@ function Collections() {
                   "relative shrink-0 rounded-full border px-5 py-2.5 text-sm font-medium tracking-wide transition-colors",
                   isSelected
                     ? "border-transparent text-ivory"
-                    : "border-ink/15 text-ink/70 hover:border-ink/40 hover:text-ink"
+                    : "border-ink/15 text-ink/70 hover:border-ink/40 hover:text-ink",
                 )}
               >
                 {isSelected && (
@@ -576,11 +610,11 @@ function Collections() {
                   />
                 )}
                 <span className="relative z-10">
-                  {option.label}{" "}
+                  {strings.groups[option.id]?.label ?? option.label}{" "}
                   <span
                     className={cn(
                       "ml-1 text-[10px]",
-                      isSelected ? "text-zari-soft" : "text-ink/40"
+                      isSelected ? "text-zari-soft" : "text-ink/40",
                     )}
                   >
                     {count}
@@ -601,7 +635,7 @@ function Collections() {
               transition={{ duration: 0.25 }}
               className="mx-auto max-w-xl font-display text-xl italic text-ink/60 md:text-2xl"
             >
-              {currentGroup?.blurb}
+              {strings.groups[group]?.blurb ?? currentGroup?.blurb}
             </motion.p>
           </AnimatePresence>
         </div>
@@ -637,7 +671,7 @@ function Collections() {
           }}
           className={cn(
             "no-scrollbar -my-4 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-pl-5 px-5 py-8 md:scroll-pl-8 md:px-8",
-            dragging ? "cursor-grabbing select-none snap-none" : "cursor-grab"
+            dragging ? "cursor-grabbing select-none snap-none" : "cursor-grab",
           )}
         >
           {visibleSections.map((section, index) => (
@@ -669,7 +703,7 @@ function Collections() {
                 type="button"
                 onClick={() => scrollByPage(-1)}
                 disabled={!scrollState.canPrev}
-                aria-label="Previous sections"
+                aria-label={strings.collections.previousSections}
                 className="grid h-12 w-12 place-items-center rounded-full border border-ink/20 transition hover:bg-ink hover:text-ivory disabled:pointer-events-none disabled:opacity-30"
               >
                 <Icon name="arrow-left" size={18} />
@@ -678,7 +712,7 @@ function Collections() {
                 type="button"
                 onClick={() => scrollByPage(1)}
                 disabled={!scrollState.canNext}
-                aria-label="Next sections"
+                aria-label={strings.collections.nextSections}
                 className="grid h-12 w-12 place-items-center rounded-full border border-ink/20 transition hover:bg-ink hover:text-ivory disabled:pointer-events-none disabled:opacity-30"
               >
                 <Icon name="arrow-right" size={18} />
@@ -693,8 +727,9 @@ function Collections() {
             size="lg"
             onClick={() => openCatalog("all")}
           >
-            <Icon name="catalog" size={18} /> Browse the full catalogue (
-            {PRODUCTS.length} varieties)
+            <Icon name="catalog" size={18} />{" "}
+            {strings.collections.browseCataloguePrefix} ({PRODUCTS.length}{" "}
+            {strings.collections.varieties})
           </ActionButton>
         </div>
       </div>
@@ -708,6 +743,7 @@ function Collections() {
 
 function Story() {
   const { openVisit } = useModal();
+  const { strings } = useSrvLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -740,25 +776,25 @@ function Story() {
             <div className="mb-5 flex items-center gap-4">
               <span className="h-px w-10 bg-zari" />
               <span className="text-[11px] font-semibold uppercase tracking-[.32em] text-zari-soft">
-                {STORY.eyebrow}
+                {strings.story.eyebrow}
               </span>
             </div>
             <h2 className="font-display text-[length:clamp(2.6rem,6vw,4.6rem)] font-medium leading-[1.02] tracking-tight">
-              {STORY.title[0]}{" "}
+              {strings.story.title[0]}{" "}
               <em className="font-normal italic text-zari-soft">
-                {STORY.title[1]}
+                {strings.story.title[1]}
               </em>
             </h2>
           </Reveal>
 
           <Reveal delay={0.1} className="mt-8">
             <p className="font-display text-2xl leading-snug text-white/90 md:text-[1.7rem]">
-              {STORY.intro}
+              {strings.story.intro}
             </p>
           </Reveal>
 
           <div className="mt-6 space-y-4 text-base leading-relaxed text-white/65">
-            {STORY.paragraphs.map((text, i) => (
+            {strings.story.paragraphs.map((text, i) => (
               <Reveal key={i} delay={0.15 + i * 0.08}>
                 <p>{text}</p>
               </Reveal>
@@ -766,27 +802,32 @@ function Story() {
           </div>
 
           <ul className="mt-10 grid gap-4 sm:grid-cols-3">
-            {STORY.pillars.map((pillar, i) => (
-              <Reveal
-                key={pillar.title}
-                as="li"
-                delay={0.1 + i * 0.1}
-                className="group rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-sm transition duration-500 hover:-translate-y-1.5 hover:border-zari/50 hover:bg-white/[0.08]"
-              >
-                <span className="grid h-11 w-11 place-items-center rounded-full border border-zari/40 text-zari-soft transition group-hover:bg-zari group-hover:text-ink">
-                  <Icon name={pillar.icon} size={20} />
-                </span>
-                <h3 className="mt-4 font-display text-xl">{pillar.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-white/55">
-                  {pillar.text}
-                </p>
-              </Reveal>
-            ))}
+            {STORY.pillars.map((pillar, i) => {
+              const locPillar = strings.story.pillars[i] ?? pillar;
+              return (
+                <Reveal
+                  key={pillar.title}
+                  as="li"
+                  delay={0.1 + i * 0.1}
+                  className="group rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-sm transition duration-500 hover:-translate-y-1.5 hover:border-zari/50 hover:bg-white/[0.08]"
+                >
+                  <span className="grid h-11 w-11 place-items-center rounded-full border border-zari/40 text-zari-soft transition group-hover:bg-zari group-hover:text-ink">
+                    <Icon name={pillar.icon} size={20} />
+                  </span>
+                  <h3 className="mt-4 font-display text-xl">
+                    {locPillar.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-white/55">
+                    {locPillar.text}
+                  </p>
+                </Reveal>
+              );
+            })}
           </ul>
 
           <Reveal delay={0.2} className="mt-10">
             <ActionButton size="lg" onClick={() => openVisit("general")}>
-              <Icon name="calendar" size={18} /> Come say namaste
+              <Icon name="calendar" size={18} /> {strings.story.cta}
             </ActionButton>
           </Reveal>
         </div>
@@ -838,10 +879,10 @@ function Story() {
               “
             </span>
             <p className="-mt-2 font-display text-xl italic leading-snug text-ivory md:text-2xl">
-              {STORY.quote.text}
+              {strings.story.quoteText}
             </p>
             <p className="mt-3 text-[10px] font-semibold uppercase tracking-[.26em] text-zari-soft">
-              — {STORY.quote.by}
+              — {strings.story.quoteBy}
             </p>
           </div>
         </div>
@@ -855,9 +896,17 @@ function Story() {
    ========================================================================== */
 
 const REVIEW_SLIDE_VARIANTS = {
-  enter: (direction: number) => ({ x: direction * 70, opacity: 0, scale: 0.98 }),
+  enter: (direction: number) => ({
+    x: direction * 70,
+    opacity: 0,
+    scale: 0.98,
+  }),
   center: { x: 0, opacity: 1, scale: 1 },
-  exit: (direction: number) => ({ x: direction * -70, opacity: 0, scale: 0.98 }),
+  exit: (direction: number) => ({
+    x: direction * -70,
+    opacity: 0,
+    scale: 0.98,
+  }),
 };
 
 function StarRating({ rating }: { rating: number }) {
@@ -887,6 +936,7 @@ function StarRating({ rating }: { rating: number }) {
 }
 
 function Reviews() {
+  const { strings } = useSrvLanguage();
   const total = REVIEWS.length;
   const [[index, direction], setSlide] = useState<[number, number]>([0, 1]);
   const [paused, setPaused] = useState(false);
@@ -895,7 +945,7 @@ function Reviews() {
   const step = useCallback(
     (delta: number) =>
       setSlide(([current]) => [(current + delta + total) % total, delta]),
-    [total]
+    [total],
   );
 
   const goTo = (nextIndex: number) =>
@@ -908,6 +958,8 @@ function Reviews() {
   }, [index, paused, reducedMotion, total, step]);
 
   const current = REVIEWS[index];
+  const locReview =
+    strings.reviews.items.find((r) => r.id === current.id) ?? current;
 
   return (
     <section
@@ -923,10 +975,10 @@ function Reviews() {
 
       <div className="mx-auto max-w-7xl px-5 md:px-8">
         <SectionHeading
-          eyebrow="Customer Reviews"
-          title="Words from"
-          accent="our families"
-          subtitle="Every outfit has a story behind it. Here is what our customers say about shopping with us."
+          eyebrow={strings.reviews.eyebrow}
+          title={strings.reviews.title}
+          accent={strings.reviews.accent}
+          subtitle={strings.reviews.subtitle}
         />
 
         <div
@@ -955,7 +1007,7 @@ function Reviews() {
                 >
                   <StarRating rating={current.rating} />
                   <blockquote className="font-display text-[1.7rem] italic leading-[1.3] text-ink md:text-[2.15rem]">
-                    “{current.text}”
+                    “{locReview.text}”
                   </blockquote>
                   <figcaption className="mt-auto flex flex-wrap items-center gap-4">
                     <span
@@ -963,22 +1015,22 @@ function Reviews() {
                         "grid h-12 w-12 place-items-center rounded-full bg-gradient-to-br font-display text-xl text-white",
                         REVIEW_AVATAR_GRADIENTS[
                           index % REVIEW_AVATAR_GRADIENTS.length
-                        ]
+                        ],
                       )}
                     >
-                      {current.name.charAt(0)}
+                      {locReview.name.charAt(0)}
                     </span>
                     <span>
                       <span className="block font-semibold">
-                        {current.name}
+                        {locReview.name}
                       </span>
                       <span className="block text-sm text-ink/55">
-                        {current.occasion} · {current.place}
+                        {locReview.occasion} · {locReview.place}
                       </span>
                     </span>
                     {current.sample && (
                       <span className="ml-auto rounded-full border border-ink/15 px-3 py-1 text-[10px] font-semibold uppercase tracking-[.18em] text-ink/45">
-                        Sample review
+                        {strings.reviews.sampleReview}
                       </span>
                     )}
                   </figcaption>
@@ -1001,13 +1053,17 @@ function Reviews() {
           </div>
 
           <div className="mt-8 flex items-center justify-between gap-4">
-            <div className="flex gap-2" role="group" aria-label="Choose a review">
+            <div
+              className="flex gap-2"
+              role="group"
+              aria-label={strings.reviews.chooseReview}
+            >
               {REVIEWS.map((review, i) => (
                 <button
                   key={review.id}
                   type="button"
                   onClick={() => goTo(i)}
-                  aria-label={`Show review ${i + 1} of ${total}`}
+                  aria-label={`${i + 1} / ${total}`}
                   aria-current={i === index}
                   className="group grid h-8 place-items-center"
                 >
@@ -1016,7 +1072,7 @@ function Reviews() {
                       "block h-2 rounded-full transition-all duration-500",
                       i === index
                         ? "w-9 bg-rani"
-                        : "w-2 bg-ink/20 group-hover:bg-ink/40"
+                        : "w-2 bg-ink/20 group-hover:bg-ink/40",
                     )}
                   />
                 </button>
@@ -1026,7 +1082,7 @@ function Reviews() {
               <button
                 type="button"
                 onClick={() => step(-1)}
-                aria-label="Previous review"
+                aria-label={strings.reviews.previousReview}
                 className="grid h-12 w-12 place-items-center rounded-full border border-ink/20 transition hover:bg-ink hover:text-ivory"
               >
                 <Icon name="arrow-left" size={18} />
@@ -1034,7 +1090,7 @@ function Reviews() {
               <button
                 type="button"
                 onClick={() => step(1)}
-                aria-label="Next review"
+                aria-label={strings.reviews.nextReview}
                 className="grid h-12 w-12 place-items-center rounded-full border border-ink/20 transition hover:bg-ink hover:text-ivory"
               >
                 <Icon name="arrow-right" size={18} />
@@ -1049,7 +1105,7 @@ function Reviews() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 border-b border-maroon/40 pb-1 text-sm font-medium text-maroon transition hover:border-maroon"
             >
-              Read all reviews on Google{" "}
+              {strings.reviews.readAllReviews}{" "}
               <Icon name="arrow-up-right" size={15} />
             </a>
           </p>
@@ -1089,41 +1145,53 @@ function InfoRow({
 
 function Visit() {
   const { openVisit } = useModal();
+  const { strings } = useSrvLanguage();
   const [status, setStatus] = useState(() => getStoreOpenStatus());
 
   useEffect(() => {
     const interval = window.setInterval(
       () => setStatus(getStoreOpenStatus()),
-      60000
+      60000,
     );
     return () => window.clearInterval(interval);
   }, []);
 
   const mapEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(
-    STORE.mapQuery
+    STORE.mapQuery,
   )}&output=embed`;
+
+  const todayEntry = STORE.hours.find((h) => h.days.includes(status.day));
+  const localizedStatusLabel = !todayEntry
+    ? strings.visit.closedToday
+    : status.open
+      ? `${strings.visit.openNowPrefix} ${formatTime12h(todayEntry.close)}`
+      : status.label.startsWith("Opens today")
+        ? `${strings.visit.opensTodayPrefix} ${formatTime12h(todayEntry.open)}`
+        : strings.visit.closedForToday;
 
   return (
     <section id="visit" className="relative bg-ivory py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-5 md:px-8">
         <SectionHeading
-          eyebrow="Location & Essential Info"
-          title="Find us in"
-          accent={STORE.city}
-          subtitle="Walk in any day, or book a slot and we’ll keep trial rooms and the right pieces ready for you."
+          eyebrow={strings.visit.eyebrow}
+          title={strings.visit.title}
+          accent={strings.visit.accent}
+          subtitle={strings.visit.subtitle}
         />
 
         <div className="mt-14 grid gap-8 lg:grid-cols-[.92fr_1.08fr]">
           <Reveal className="flex flex-col gap-6">
             <div className="rounded-3xl border border-ink/10 bg-white p-6 shadow-[0_30px_60px_-40px_rgba(26,10,18,.4)] md:p-8">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 pb-6">
-                <h3 className="font-display text-3xl">Store hours</h3>
+                <h3 className="font-display text-3xl">
+                  {strings.visit.storeHours}
+                </h3>
                 <span
                   className={cn(
                     "inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold",
                     status.open
                       ? "bg-emerald-50 text-emerald-700"
-                      : "bg-rose-50 text-rose-700"
+                      : "bg-rose-50 text-rose-700",
                   )}
                   role="status"
                 >
@@ -1134,30 +1202,32 @@ function Visit() {
                     <span
                       className={cn(
                         "relative inline-flex h-2.5 w-2.5 rounded-full",
-                        status.open ? "bg-emerald-500" : "bg-rose-500"
+                        status.open ? "bg-emerald-500" : "bg-rose-500",
                       )}
                     />
                   </span>
-                  {status.label}
+                  {localizedStatusLabel}
                 </span>
               </div>
 
               <ul className="mb-2 space-y-2">
-                {STORE.hours.map((entry) => {
+                {STORE.hours.map((entry, idx) => {
                   const isToday = entry.days.includes(status.day);
                   return (
                     <li
                       key={entry.label}
                       className={cn(
                         "flex items-center justify-between gap-4 rounded-xl px-4 py-3 text-sm",
-                        isToday ? "bg-ink text-ivory" : "bg-sand/60 text-ink/75"
+                        isToday
+                          ? "bg-ink text-ivory"
+                          : "bg-sand/60 text-ink/75",
                       )}
                     >
                       <span className="flex items-center gap-2">
-                        {entry.label}
+                        {strings.visit.hoursLabels[idx] ?? entry.label}
                         {isToday && (
                           <span className="rounded-full bg-zari px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-ink">
-                            Today
+                            {strings.visit.today}
                           </span>
                         )}
                       </span>
@@ -1170,25 +1240,30 @@ function Visit() {
                 })}
               </ul>
 
-              {STORE.hoursNote && (
-                <p className="mt-3 text-xs text-ink/50">{STORE.hoursNote}</p>
+              {strings.visit.hoursNote && (
+                <p className="mt-3 text-xs text-ink/50">
+                  {strings.visit.hoursNote}
+                </p>
               )}
 
               <ul className="mt-7 divide-y divide-ink/10 border-t border-ink/10 pt-7">
-                <InfoRow icon="map-pin" title="Address">
+                <InfoRow icon="map-pin" title={strings.visit.addressLabel}>
                   {STORE.address.map((line) => (
                     <span key={line} className="block">
                       {line}
                     </span>
                   ))}
                 </InfoRow>
-                <InfoRow icon="car" title="Parking">
-                  {STORE.parking}
+                <InfoRow icon="car" title={strings.visit.parkingLabel}>
+                  {strings.visit.parkingText}
                 </InfoRow>
-                <InfoRow icon="accessibility" title="Accessibility">
-                  {STORE.accessibility}
+                <InfoRow
+                  icon="accessibility"
+                  title={strings.visit.accessibilityLabel}
+                >
+                  {strings.visit.accessibilityText}
                 </InfoRow>
-                <InfoRow icon="phone" title="Contact">
+                <InfoRow icon="phone" title={strings.visit.contactLabel}>
                   <a
                     href={`tel:${STORE.phoneTel}`}
                     className="block font-medium text-ink hover:text-maroon"
@@ -1213,25 +1288,26 @@ function Visit() {
                 rel="noopener noreferrer"
                 size="lg"
               >
-                <Icon name="map-pin" size={18} /> Get directions
+                <Icon name="map-pin" size={18} /> {strings.visit.getDirections}
               </ActionButton>
               <ActionButton
                 variant="dark"
                 size="lg"
                 onClick={() => openVisit("general")}
               >
-                <Icon name="calendar" size={18} /> Book a store visit
+                <Icon name="calendar" size={18} />{" "}
+                {strings.visit.bookStoreVisit}
               </ActionButton>
               <ActionButton
                 as="a"
                 variant="whatsapp"
                 href={getWhatsAppUrl(
-                  "Namaste! I would like to visit your store. Could you share the best time to come?"
+                  "Namaste! I would like to visit your store. Could you share the best time to come?",
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Icon name="whatsapp" size={18} /> WhatsApp us
+                <Icon name="whatsapp" size={18} /> {strings.visit.whatsappUs}
               </ActionButton>
               <ActionButton
                 as="a"
@@ -1240,7 +1316,7 @@ function Visit() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Icon name="star" size={16} /> Google reviews
+                <Icon name="star" size={16} /> {strings.visit.googleReviews}
               </ActionButton>
             </div>
           </Reveal>
@@ -1263,7 +1339,8 @@ function Visit() {
               rel="noopener noreferrer"
               className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-ink/90 px-4 py-2.5 text-xs font-medium text-ivory shadow-lg backdrop-blur transition hover:bg-wine"
             >
-              <Icon name="arrow-up-right" size={14} /> Open in Google Maps
+              <Icon name="arrow-up-right" size={14} />{" "}
+              {strings.visit.openGoogleMaps}
             </a>
           </Reveal>
         </div>
@@ -1273,8 +1350,182 @@ function Visit() {
 }
 
 /* ==========================================================================
+   Offer Zone (Coming Soon)
+   ========================================================================== */
+
+function OfferZone() {
+  const { strings } = useSrvLanguage();
+  return (
+    <section id="offers" className="srv-offer-zone">
+      <div className="mx-auto max-w-7xl px-5 md:px-8">
+        <SectionHeading
+          eyebrow={strings.offers.eyebrow}
+          title={strings.offers.title}
+          accent={strings.offers.accent}
+          subtitle={strings.offers.subtitle}
+        />
+
+        <Reveal className="mt-12">
+          <div className="srv-offer-card">
+            <div className="grain absolute inset-0 -z-10" />
+            <Mandala className="animate-spin-slow absolute -right-40 -top-10 -z-10 h-[560px] w-[560px] text-zari/15" />
+            <ZariStrip className="absolute inset-x-0 top-0" />
+
+            <div className="relative z-10 mx-auto max-w-3xl pt-4">
+              <span className="srv-offer-emoji-big" aria-hidden="true">
+                🎁
+              </span>
+
+              <div className="mt-5">
+                <span className="srv-offer-pill">
+                  <span aria-hidden="true">✦</span> {strings.offers.comingSoon}{" "}
+                  <span aria-hidden="true">✦</span>
+                </span>
+              </div>
+
+              <h3 className="shimmer-text mt-5 font-display text-[length:clamp(2.4rem,6vw,4.4rem)] font-medium leading-[1.05] tracking-tight">
+                {strings.offers.heading}
+              </h3>
+
+              <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-white/75 md:text-base">
+                {strings.offers.body}
+              </p>
+
+              <div className="srv-offer-teasers">
+                {strings.offers.teasers.map((item) => (
+                  <div key={item.title} className="srv-offer-teaser">
+                    <span
+                      className="text-2xl"
+                      role="img"
+                      aria-hidden="true"
+                    >
+                      {item.emoji}
+                    </span>
+                    <p className="mt-2 font-display text-xl font-medium text-zari-soft">
+                      {item.title}
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-white/65">
+                      {item.text}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+                <ActionButton
+                  as="a"
+                  variant="whatsapp"
+                  size="lg"
+                  href={getWhatsAppUrl(
+                    "Namaste! Please notify me when new offers go live at Shree Ramayan Vastralaya."
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Icon name="whatsapp" size={18} /> {strings.offers.getAlerts}
+                </ActionButton>
+                <ActionButton as="a" href="#collections" variant="ghost" size="lg">
+                  {strings.offers.exploreCollections}{" "}
+                  <Icon name="arrow-right" size={18} />
+                </ActionButton>
+              </div>
+            </div>
+
+            <ZariStrip className="absolute inset-x-0 bottom-0" />
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ==========================================================================
+   Floating Cloud Quick-Access Button (redirects to #offers)
+   ========================================================================== */
+
+function OfferCloudButton({ delayMs = 2400 }: { delayMs?: number }) {
+  const { strings } = useSrvLanguage();
+  const [visible, setVisible] = useState(delayMs === 0);
+
+  useEffect(() => {
+    if (delayMs === 0) return;
+    const timer = window.setTimeout(() => setVisible(true), delayMs);
+    return () => window.clearTimeout(timer);
+  }, [delayMs]);
+
+  const handleClick = () => {
+    document.getElementById("offers")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  if (!visible) return null;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 24, scale: 0.7 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ type: "spring", stiffness: 280, damping: 18 }}
+      className="srv-offer-cloud-wrap"
+    >
+      <motion.button
+        type="button"
+        whileHover={{ scale: 1.07 }}
+        whileTap={{ scale: 0.94 }}
+        onClick={handleClick}
+        aria-label={strings.offers.cloudAriaLabel}
+        className="srv-offer-cloud"
+      >
+        <span className="srv-offer-cloud-sparkle" aria-hidden="true">
+          ✨
+        </span>
+        <span className="srv-offer-cloud-emoji" aria-hidden="true">
+          🎁
+        </span>
+        <span className="srv-offer-cloud-text">
+          <span className="srv-offer-cloud-title">
+            {strings.offers.cloudTitle}
+          </span>
+          <span className="srv-offer-cloud-sub">
+            {strings.offers.cloudSub}
+          </span>
+        </span>
+      </motion.button>
+    </motion.div>
+  );
+}
+
+/* ==========================================================================
    Main Page Export
    ========================================================================== */
+
+function ShreeRamayanContent() {
+  const { strings } = useSrvLanguage();
+  return (
+    <ModalProvider>
+      <a
+        href="#collections"
+        className="sr-only z-[110] rounded-full bg-zari px-5 py-3 text-sm font-semibold text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        {strings.skipToCollections}
+      </a>
+      <IntroOverlay />
+      <ScrollProgress />
+      <Header />
+      <main>
+        <Hero />
+        <Marquee />
+        <Collections />
+        <Story />
+        <Reviews />
+        <Visit />
+        <OfferZone />
+      </main>
+      <Footer />
+      <OfferCloudButton />
+      <FloatingActions />
+      <ModalHost />
+    </ModalProvider>
+  );
+}
 
 export default function ShreeRamayan() {
   usePageHead();
@@ -1291,28 +1542,9 @@ export default function ShreeRamayan() {
 
   return (
     <div className="srv-root">
-      <ModalProvider>
-        <a
-          href="#collections"
-          className="sr-only z-[110] rounded-full bg-zari px-5 py-3 text-sm font-semibold text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
-        >
-          Skip to collections
-        </a>
-        <IntroOverlay />
-        <ScrollProgress />
-        <Header />
-        <main>
-          <Hero />
-          <Marquee />
-          <Collections />
-          <Story />
-          <Reviews />
-          <Visit />
-        </main>
-        <Footer />
-        <FloatingActions />
-        <ModalHost />
-      </ModalProvider>
+      <SrvLanguageProvider>
+        <ShreeRamayanContent />
+      </SrvLanguageProvider>
     </div>
   );
 }

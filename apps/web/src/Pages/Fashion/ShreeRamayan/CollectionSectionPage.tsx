@@ -15,6 +15,7 @@ import {
   type Product,
 } from "./data";
 import { useModal, usePageHead } from "./hooks";
+import { useSrvLanguage } from "./localization";
 import {
   ActionButton,
   FabricArt,
@@ -29,6 +30,7 @@ import {
   Reveal,
   ScrollProgress,
   SectionHeading,
+  SrvLanguageProvider,
   ZariStrip,
 } from "./shared";
 import "./shreeRamayan.css";
@@ -121,6 +123,10 @@ function SectionHero({
   varietyCount: number;
 }) {
   const { openVisit } = useModal();
+  const { strings } = useSrvLanguage();
+  const loc = strings.sections[section.id];
+  const label = loc?.label ?? section.label;
+  const subtitle = loc?.subtitle ?? section.subtitle;
 
   return (
     <section className="relative isolate overflow-hidden bg-wine pb-16 pt-32 text-ivory md:pb-24 md:pt-40">
@@ -151,10 +157,12 @@ function SectionHero({
               to={`${BASE_PATH}#collections`}
               className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.06] px-4 py-2 text-xs font-medium tracking-wide text-white/85 backdrop-blur transition hover:border-zari hover:text-zari-soft"
             >
-              <Icon name="arrow-left" size={14} /> All Collections
+              <Icon name="arrow-left" size={14} />{" "}
+              {strings.sectionPage.allCollections}
             </Link>
             <span className="text-[11px] font-semibold uppercase tracking-[.28em] text-zari-soft">
-              Section {section.number} / {SECTIONS.length}
+              {strings.sectionPage.sectionWord} {section.number} /{" "}
+              {SECTIONS.length}
             </span>
           </motion.div>
 
@@ -164,7 +172,7 @@ function SectionHero({
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             className="font-display text-[length:clamp(2.8rem,7vw,5.4rem)] font-medium leading-[.98] tracking-tight text-ivory"
           >
-            {section.label}
+            {label}
           </motion.h1>
 
           <motion.p
@@ -173,7 +181,7 @@ function SectionHero({
             transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
             className="mt-5 max-w-2xl text-base leading-relaxed text-white/75 md:text-lg"
           >
-            {section.subtitle}
+            {subtitle}
           </motion.p>
 
           <motion.div
@@ -186,7 +194,8 @@ function SectionHero({
               size="md"
               onClick={() => openVisit(section.id)}
             >
-              <Icon name="calendar" size={16} /> Book a Visit
+              <Icon name="calendar" size={16} />{" "}
+              {strings.sectionPage.bookVisit}
             </ActionButton>
             <ActionButton
               as="a"
@@ -198,11 +207,14 @@ function SectionHero({
               target="_blank"
               rel="noopener noreferrer"
             >
-              <Icon name="whatsapp" size={17} /> Ask on WhatsApp
+              <Icon name="whatsapp" size={17} />{" "}
+              {strings.sectionPage.askOnWhatsApp}
             </ActionButton>
             <span className="inline-flex items-center gap-2 rounded-full border border-zari/40 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold uppercase tracking-[.2em] text-zari-soft">
               <span className="text-zari">✦</span> {varietyCount}{" "}
-              {varietyCount === 1 ? "Variety" : "Varieties"}
+              {varietyCount === 1
+                ? strings.sectionPage.variety
+                : strings.sectionPage.varieties}
             </span>
           </motion.div>
         </div>
@@ -251,21 +263,23 @@ function SectionHero({
    ========================================================================== */
 
 function OtherSections({ currentId }: { currentId: string }) {
+  const { strings } = useSrvLanguage();
   const others = SECTIONS.filter((s) => s.id !== currentId);
 
   return (
     <section className="relative bg-sand py-20 md:py-24">
       <div className="mx-auto max-w-7xl px-5 md:px-8">
         <SectionHeading
-          eyebrow="Keep Exploring"
-          title="Other Store"
-          accent="Sections"
-          subtitle="Jump straight into another department — every section opens with its full variety range."
+          eyebrow={strings.sectionPage.keepExploring}
+          title={strings.sectionPage.otherSectionsTitle}
+          accent={strings.sectionPage.otherSectionsAccent}
+          subtitle={strings.sectionPage.otherSectionsSubtitle}
         />
 
         <ul className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {others.map((sec, idx) => {
             const count = getSectionProducts(sec.id).length;
+            const secLabel = strings.sections[sec.id]?.label ?? sec.label;
             return (
               <Reveal key={sec.id} as="li" delay={Math.min(idx, 4) * 0.05}>
                 <Link
@@ -276,7 +290,7 @@ function OtherSections({ currentId }: { currentId: string }) {
                     <FabricArt
                       pattern={sec.art.pattern}
                       palette={sec.art.palette}
-                      title={sec.label}
+                      title={secLabel}
                       className="h-full w-full transition-transform duration-700 group-hover:scale-110"
                     />
                     <span className="absolute left-2 top-2 rounded-full bg-ink/80 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[.16em] text-zari-soft backdrop-blur">
@@ -284,11 +298,14 @@ function OtherSections({ currentId }: { currentId: string }) {
                     </span>
                   </span>
                   <span className="mt-3 block font-display text-xl font-medium leading-tight text-ink group-hover:text-maroon">
-                    {sec.label}
+                    {secLabel}
                   </span>
                   <span className="mt-0.5 flex items-center justify-between text-xs text-ink/50">
                     <span>
-                      {count} {count === 1 ? "variety" : "varieties"}
+                      {count}{" "}
+                      {count === 1
+                        ? strings.collections.variety
+                        : strings.collections.varieties}
                     </span>
                     <Icon
                       name="arrow-right"
@@ -312,6 +329,8 @@ function OtherSections({ currentId }: { currentId: string }) {
 
 function SectionPageContent({ section }: { section: CollectionSection }) {
   const { openCatalog } = useModal();
+  const { strings } = useSrvLanguage();
+  const secLabel = strings.sections[section.id]?.label ?? section.label;
   const [query, setQuery] = useState("");
   const [subGroup, setSubGroup] = useState<"all" | KidsSubGroup>("all");
 
@@ -337,15 +356,19 @@ function SectionPageContent({ section }: { section: CollectionSection }) {
   const subGroupTabs: Array<{ id: "all" | KidsSubGroup; label: string; count: number }> =
     section.hasSubGroups
       ? [
-          { id: "all", label: "All Kid's Wear", count: allItems.length },
+          {
+            id: "all",
+            label: strings.sectionPage.allKidsWear,
+            count: allItems.length,
+          },
           {
             id: "boys",
-            label: "Boy's Wear",
+            label: strings.sectionPage.boysWear,
             count: allItems.filter((i) => i.subGroup === "boys").length,
           },
           {
             id: "girls",
-            label: "Girl's Wear",
+            label: strings.sectionPage.girlsWear,
             count: allItems.filter((i) => i.subGroup === "girls").length,
           },
         ]
@@ -412,10 +435,11 @@ function SectionPageContent({ section }: { section: CollectionSection }) {
                 ) : (
                   <div>
                     <p className="text-[11px] font-semibold uppercase tracking-[.28em] text-maroon">
-                      Tap any variety for details
+                      {strings.sectionPage.tapAnyVariety}
                     </p>
                     <p className="mt-1 font-display text-2xl text-ink md:text-3xl">
-                      Available {section.label} Varieties
+                      {strings.sectionPage.availablePrefix} {secLabel}{" "}
+                      {strings.sectionPage.availableSuffix}
                     </p>
                   </div>
                 )}
@@ -424,7 +448,7 @@ function SectionPageContent({ section }: { section: CollectionSection }) {
               <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center md:w-auto">
                 <label className="relative block sm:min-w-[260px]">
                   <span className="sr-only">
-                    Search inside {section.label}
+                    {strings.sectionPage.searchPrefix} {secLabel}
                   </span>
                   <Icon
                     name="search"
@@ -435,7 +459,7 @@ function SectionPageContent({ section }: { section: CollectionSection }) {
                     type="search"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder={`Search ${section.label.toLowerCase()}…`}
+                    placeholder={`${strings.sectionPage.searchPrefix} ${secLabel}…`}
                     className="w-full rounded-full border border-ink/15 bg-white py-3 pl-11 pr-4 text-sm outline-none transition focus:border-zari focus:ring-2 focus:ring-zari/30"
                   />
                 </label>
@@ -444,7 +468,9 @@ function SectionPageContent({ section }: { section: CollectionSection }) {
                   aria-live="polite"
                 >
                   {filteredItems.length}{" "}
-                  {filteredItems.length === 1 ? "variety" : "varieties"}
+                  {filteredItems.length === 1
+                    ? strings.collections.variety
+                    : strings.collections.varieties}
                 </span>
               </div>
             </div>
@@ -457,7 +483,7 @@ function SectionPageContent({ section }: { section: CollectionSection }) {
                       key={product.id}
                       product={product}
                       index={index}
-                      sectionLabel={section.label}
+                      sectionLabel={secLabel}
                     />
                   ))}
                 </AnimatePresence>
@@ -465,10 +491,10 @@ function SectionPageContent({ section }: { section: CollectionSection }) {
             ) : (
               <div className="py-20 text-center">
                 <p className="font-display text-3xl text-ink">
-                  No varieties match “{query}”.
+                  {strings.sectionPage.noMatchesPrefix} “{query}”.
                 </p>
                 <p className="mt-2 text-sm text-ink/60">
-                  Try clearing your search or ask us directly on WhatsApp.
+                  {strings.sectionPage.noMatchesHint}
                 </p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
                   <ActionButton
@@ -478,7 +504,7 @@ function SectionPageContent({ section }: { section: CollectionSection }) {
                       setSubGroup("all");
                     }}
                   >
-                    Clear filter
+                    {strings.sectionPage.clearFilter}
                   </ActionButton>
                   <ActionButton
                     as="a"
@@ -489,7 +515,8 @@ function SectionPageContent({ section }: { section: CollectionSection }) {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <Icon name="whatsapp" size={17} /> Ask on WhatsApp
+                    <Icon name="whatsapp" size={17} />{" "}
+                    {strings.sectionPage.askOnWhatsApp}
                   </ActionButton>
                 </div>
               </div>
@@ -501,13 +528,15 @@ function SectionPageContent({ section }: { section: CollectionSection }) {
                 size="lg"
                 onClick={() => openCatalog(section.id)}
               >
-                <Icon name="catalog" size={18} /> Open full catalogue drawer
+                <Icon name="catalog" size={18} />{" "}
+                {strings.sectionPage.openFullCatalogue}
               </ActionButton>
               <Link
                 to={`${BASE_PATH}#collections`}
                 className="inline-flex items-center gap-2 rounded-full border border-ink/25 px-7 py-3.5 text-[15px] font-medium text-ink transition hover:bg-ink hover:text-ivory"
               >
-                <Icon name="arrow-left" size={17} /> Back to all sections
+                <Icon name="arrow-left" size={17} />{" "}
+                {strings.sectionPage.backToAllSections}
               </Link>
             </div>
           </div>
@@ -527,6 +556,7 @@ function SectionPageContent({ section }: { section: CollectionSection }) {
    ========================================================================== */
 
 function SectionNotFound() {
+  const { strings } = useSrvLanguage();
   return (
     <>
       <ScrollProgress />
@@ -534,21 +564,24 @@ function SectionNotFound() {
       <main className="grid min-h-[75svh] place-items-center bg-ivory px-5 pb-20 pt-32 text-center">
         <div className="max-w-lg">
           <p className="text-[11px] font-semibold uppercase tracking-[.32em] text-maroon">
-            Section not found
+            {strings.sectionPage.notFoundEyebrow}
           </p>
           <h1 className="mt-3 font-display text-5xl font-medium text-ink">
-            We couldn’t find that <em className="italic text-rani">section.</em>
+            {strings.sectionPage.notFoundTitle}{" "}
+            <em className="italic text-rani">
+              {strings.sectionPage.notFoundAccent}
+            </em>
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-ink/65">
-            Explore all {SECTIONS.length} departments back on our Highlighted
-            Collections showcase.
+            {strings.sectionPage.notFoundBody}
           </p>
           <div className="mt-8">
             <Link
               to={`${BASE_PATH}#collections`}
               className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-sm font-medium text-ivory transition hover:bg-wine"
             >
-              <Icon name="arrow-left" size={16} /> Back to Highlighted Collections
+              <Icon name="arrow-left" size={16} />{" "}
+              {strings.sectionPage.backToCollections}
             </Link>
           </div>
         </div>
@@ -574,13 +607,15 @@ export default function CollectionSectionPage() {
 
   return (
     <div className="srv-root">
-      <ModalProvider>
-        {section ? (
-          <SectionPageContent key={section.id} section={section} />
-        ) : (
-          <SectionNotFound />
-        )}
-      </ModalProvider>
+      <SrvLanguageProvider>
+        <ModalProvider>
+          {section ? (
+            <SectionPageContent key={section.id} section={section} />
+          ) : (
+            <SectionNotFound />
+          )}
+        </ModalProvider>
+      </SrvLanguageProvider>
     </div>
   );
 }

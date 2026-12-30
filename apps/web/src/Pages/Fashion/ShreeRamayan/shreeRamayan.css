@@ -734,6 +734,7 @@ body.srv-page-active {
   .srv-root .border-zari\/70 { border-color: color-mix(in oklab, var(--color-zari) 70%, transparent); }
 }
 
+.srv-root .bg-\[\#1877F2\] { background-color: #1877f2; }
 .srv-root .bg-\[\#25D366\] { background-color: #25d366; }
 .srv-root .bg-emerald-50 { background-color: var(--color-emerald-50); }
 .srv-root .bg-emerald-500 { background-color: var(--color-emerald-500); }
@@ -1752,4 +1753,345 @@ body.srv-page-active {
 
 @media (width >= 80rem) {
   .srv-root .xl\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ==========================================================================
+   Offer Zone & Floating Cloud Quick-Access Button
+   ========================================================================== */
+
+.srv-root .srv-offer-zone {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-sand);
+  padding-block: 5.5rem;
+}
+
+@media (width >= 48rem) {
+  .srv-root .srv-offer-zone {
+    padding-block: 7.5rem;
+  }
+}
+
+.srv-root .srv-offer-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 2rem;
+  border: 1px solid rgba(217, 169, 63, 0.45);
+  background:
+    radial-gradient(circle at 18% 20%, rgba(181, 19, 78, 0.42), transparent 52%),
+    radial-gradient(circle at 84% 78%, rgba(217, 169, 63, 0.24), transparent 48%),
+    linear-gradient(135deg, #2b0818 0%, #3a0b22 48%, #1a0a12 100%);
+  box-shadow: 0 36px 80px -30px rgba(26, 10, 18, 0.55);
+  padding: 3rem 1.5rem;
+  text-align: center;
+  color: var(--color-ivory);
+}
+
+@media (width >= 48rem) {
+  .srv-root .srv-offer-card {
+    padding: 4.5rem 3.5rem;
+  }
+}
+
+.srv-root .srv-offer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(217, 169, 63, 0.5);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0.45rem 1rem;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--color-zari-soft);
+  backdrop-filter: blur(8px);
+}
+
+.srv-root .srv-offer-teasers {
+  display: grid;
+  gap: 1rem;
+  margin: 2.5rem auto 0;
+  max-width: 48rem;
+  grid-template-columns: 1fr;
+}
+
+@media (width >= 40rem) {
+  .srv-root .srv-offer-teasers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.srv-root .srv-offer-teaser {
+  border-radius: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  padding: 1.25rem 1rem;
+  backdrop-filter: blur(8px);
+  transition: transform 0.35s ease, border-color 0.35s ease, background 0.35s ease;
+}
+
+.srv-root .srv-offer-teaser:hover {
+  transform: translateY(-4px);
+  border-color: rgba(217, 169, 63, 0.55);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.srv-root .srv-offer-emoji-big {
+  display: inline-block;
+  font-size: 2.75rem;
+  line-height: 1;
+  filter: drop-shadow(0 8px 18px rgba(217, 169, 63, 0.35));
+  animation: 2.8s ease-in-out infinite srv-giftBounce;
+}
+
+.srv-root .srv-offer-cloud-wrap {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 1rem;
+  z-index: 60;
+}
+
+@media (width >= 48rem) {
+  .srv-root .srv-offer-cloud-wrap {
+    bottom: 1.75rem;
+    left: 1.75rem;
+  }
+}
+
+.srv-root .srv-offer-cloud {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.2rem 0.65rem 0.95rem;
+  border: 1.5px solid rgba(217, 169, 63, 0.85);
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #fffdf8 0%, #fbf0d6 100%);
+  color: var(--color-ink);
+  box-shadow:
+    0 14px 32px -8px rgba(26, 10, 18, 0.45),
+    0 0 0 0 rgba(217, 169, 63, 0.55);
+  animation: 3.4s ease-in-out infinite srv-cloudFloat, 2.8s ease-in-out infinite srv-cloudGlow;
+  overflow: visible;
+}
+
+/* Sculpted cloud puffs */
+.srv-root .srv-offer-cloud::before,
+.srv-root .srv-offer-cloud::after {
+  content: "";
+  position: absolute;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #fffdf8 0%, #fdf6e6 100%);
+  border-top: 1.5px solid rgba(217, 169, 63, 0.85);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.srv-root .srv-offer-cloud::before {
+  width: 1.9rem;
+  height: 1.9rem;
+  top: -0.78rem;
+  left: 1rem;
+  border-left: 1.5px solid rgba(217, 169, 63, 0.65);
+  transform: rotate(-12deg);
+}
+
+.srv-root .srv-offer-cloud::after {
+  width: 2.35rem;
+  height: 2.35rem;
+  top: -1rem;
+  right: 1.25rem;
+  border-right: 1.5px solid rgba(217, 169, 63, 0.55);
+  transform: rotate(10deg);
+}
+
+.srv-root .srv-offer-cloud-emoji {
+  display: inline-block;
+  font-size: 1.45rem;
+  line-height: 1;
+  transform-origin: center bottom;
+  animation: 2.2s ease-in-out infinite srv-emojiWiggle;
+}
+
+.srv-root .srv-offer-cloud-sparkle {
+  position: absolute;
+  top: -0.95rem;
+  right: 0.25rem;
+  font-size: 0.95rem;
+  line-height: 1;
+  pointer-events: none;
+  animation: 1.9s ease-in-out infinite srv-sparkleTwinkle;
+}
+
+.srv-root .srv-offer-cloud-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.05;
+}
+
+.srv-root .srv-offer-cloud-title {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--color-maroon);
+}
+
+.srv-root .srv-offer-cloud-sub {
+  margin-top: 0.12rem;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8c6218;
+}
+
+@keyframes srv-cloudFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes srv-cloudGlow {
+  0%, 100% {
+    box-shadow:
+      0 14px 32px -8px rgba(26, 10, 18, 0.45),
+      0 0 0 0 rgba(217, 169, 63, 0.45);
+  }
+  50% {
+    box-shadow:
+      0 20px 38px -8px rgba(26, 10, 18, 0.5),
+      0 0 0 9px rgba(217, 169, 63, 0);
+  }
+}
+
+@keyframes srv-emojiWiggle {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  20% { transform: rotate(-12deg) scale(1.1); }
+  40% { transform: rotate(12deg) scale(1.14); }
+  60% { transform: rotate(-6deg) scale(1.06); }
+  80% { transform: rotate(0deg) scale(1); }
+}
+
+@keyframes srv-sparkleTwinkle {
+  0%, 100% { opacity: 0.45; transform: scale(0.85) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.2) rotate(18deg); }
+}
+
+@keyframes srv-giftBounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-6px) rotate(-5deg); }
+  50% { transform: translateY(-2px) rotate(4deg); }
+  75% { transform: translateY(-5px) rotate(-2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .srv-root .srv-offer-cloud,
+  .srv-root .srv-offer-cloud-emoji,
+  .srv-root .srv-offer-cloud-sparkle,
+  .srv-root .srv-offer-emoji-big {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   Language Switcher (mirrors Knectaa home page pattern, scoped to SRV)
+   ========================================================================== */
+
+.srv-root .srv-lang-menu {
+  position: relative;
+}
+
+.srv-root .srv-lang-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  padding: 0.42rem 0.9rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.9);
+  transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+
+.srv-root .srv-lang-trigger:hover,
+.srv-root .srv-lang-trigger[aria-expanded="true"] {
+  border-color: rgba(217, 169, 63, 0.75);
+  background: rgba(217, 169, 63, 0.14);
+  color: var(--color-zari-soft);
+}
+
+.srv-root .srv-lang-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.55rem);
+  z-index: 70;
+  min-width: 10.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(26, 10, 18, 0.96);
+  padding: 0.4rem;
+  box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(18px);
+}
+
+.srv-root .srv-lang-option {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 0.65rem;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.82);
+  text-align: left;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.srv-root .srv-lang-option:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.srv-root .srv-lang-option.is-active {
+  background: rgba(217, 169, 63, 0.2);
+  color: var(--color-zari-soft);
+  font-weight: 600;
+}
+
+.srv-root .srv-lang-mobile-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  padding: 0.65rem 0.5rem 0.35rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin-top: 0.35rem;
+}
+
+.srv-root .srv-lang-mobile-pill {
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 0.45rem 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+  text-align: center;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.srv-root .srv-lang-mobile-pill.is-active {
+  border-color: var(--color-zari);
+  background: var(--color-zari);
+  color: var(--color-ink);
 }

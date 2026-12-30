@@ -55,7 +55,8 @@ export type IconName =
   | "mail"
   | "send"
   | "bolt"
-  | "sparkles";
+  | "sparkles"
+  | "user-plus";
 
 export interface StoreHours {
   label: string;
@@ -125,14 +126,14 @@ export const STORE = {
   nameDevanagari: "श्री रामायण वस्त्रालय",
   city: "Nagpur",
   tagline: "Ethnic couture & everyday elegance for the whole family",
-  whatsapp: "910000000000",
-  phoneDisplay: "+91 00000 00000",
-  phoneTel: "+910000000000",
+  whatsapp: "919975338167",
+  phoneDisplay: "+91 99753 38167",
+  phoneTel: "+919975338167",
   email: "hello@example.com",
   address: [
-    "[Shop No. / Street name]",
-    "[Locality / Landmark]",
-    "Nagpur, Maharashtra — [PIN]",
+    "2nd gate, old gate",
+    "Punapur Rd, near Bhavani Mata Mandir, Pardi",
+    "Nagpur, Maharashtra — 440035",
   ],
   mapQuery: "Shree Ramayan Vastralaya Nagpur",
   directionsUrl:
@@ -144,16 +145,16 @@ export const STORE = {
       label: "Monday – Saturday",
       days: [1, 2, 3, 4, 5, 6],
       open: "10:30",
-      close: "21:00",
+      close: "21:30",
     },
-    { label: "Sunday", days: [0], open: "11:00", close: "20:00" },
+    { label: "Sunday", days: [0], open: "10:30", close: "20:00" },
   ] as StoreHours[],
   hoursNote:
     "Extended hours during festive weeks — call or WhatsApp to confirm.",
   parking:
-    "Two-wheeler and car parking near the store — [add the nearest lot or landmark].",
+    "Two-wheeler and car parking near the store.",
   accessibility:
-    "Step-free entrance with seating and trial rooms on the ground floor — [edit to match your store].",
+    "Step-free entrance with seating and trial rooms on the ground floor.",
   socials: {
     instagram: "https://www.instagram.com/",
     facebook: "https://www.facebook.com/ramayanvastralaya/",
@@ -2120,6 +2121,47 @@ export const getWhatsAppUrl = (message = "") =>
   `https://wa.me/${STORE.whatsapp}${
     message ? `?text=${encodeURIComponent(message)}` : ""
   }`;
+
+const escapeVCardValue = (value: string) =>
+  value
+    .replace(/\\/g, "\\\\")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,")
+    .replace(/\r?\n/g, "\\n");
+
+export function downloadStoreContactVCard() {
+  const street = STORE.address.filter(Boolean).join(", ");
+  const lines = [
+    "BEGIN:VCARD",
+    "VERSION:3.0",
+    `N:;${escapeVCardValue(STORE.name)};;;`,
+    `FN:${escapeVCardValue(STORE.name)}`,
+    `ORG:${escapeVCardValue(STORE.name)}`,
+    STORE.phoneTel ? `TEL;TYPE=CELL,VOICE:${STORE.phoneTel}` : "",
+    STORE.email ? `EMAIL;TYPE=WORK,INTERNET:${STORE.email}` : "",
+    street
+      ? `ADR;TYPE=WORK:;;${escapeVCardValue(street)};${escapeVCardValue(
+          STORE.city
+        )};Maharashtra;;India`
+      : "",
+    typeof window !== "undefined" ? `URL:${window.location.href}` : "",
+    STORE.tagline ? `NOTE:${escapeVCardValue(STORE.tagline)}` : "",
+    "END:VCARD",
+  ].filter(Boolean);
+
+  const vCard = lines.join("\r\n");
+  const blob = new Blob([vCard], { type: "text/vcard;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "shree-ramayan-vastralaya.vcf";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 export const getSectionById = (sectionId: string | undefined) =>
   SECTIONS.find((s) => s.id === sectionId);

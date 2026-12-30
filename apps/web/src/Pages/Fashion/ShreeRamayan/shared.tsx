@@ -22,6 +22,16 @@ import {
   useSpring,
 } from "framer-motion";
 import {
+  SRV_LANGUAGE_LABELS,
+  SRV_STORAGE_KEY,
+  SRV_TRANSLATIONS,
+  SrvLanguageContext,
+  getInitialSrvLanguage,
+  useSrvLanguage,
+  type SrvLanguage,
+  type SrvLanguageContextValue,
+} from "./localization";
+import {
   BASE_PATH,
   EMAIL_RE,
   FOOTER_LINKS,
@@ -32,6 +42,7 @@ import {
   VISIT_INTERESTS,
   VISIT_SLOTS,
   cn,
+  downloadStoreContactVCard,
   formatDateShort,
   formatINR,
   getProductInquiryText,
@@ -163,6 +174,13 @@ const ICON_PATHS: Record<IconName, React.ReactNode> = {
   sparkles: (
     <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
   ),
+  "user-plus": (
+    <>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M19 8v6M22 11h-6" />
+    </>
+  ),
 };
 
 export function Icon({
@@ -194,6 +212,52 @@ export function Icon({
     >
       {ICON_PATHS[name] || null}
     </svg>
+  );
+}
+
+/* ==========================================================================
+   Language Provider (context, translations & hook live in ./localization.ts)
+   ========================================================================== */
+
+export function SrvLanguageProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const [language, setLanguageState] = useState<SrvLanguage>(
+    getInitialSrvLanguage
+  );
+
+  const setLanguage = useCallback((next: SrvLanguage) => {
+    setLanguageState(next);
+    try {
+      window.localStorage.setItem(SRV_STORAGE_KEY, next);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  useEffect(() => {
+    const prevLang = document.documentElement.lang;
+    document.documentElement.lang = language;
+    return () => {
+      document.documentElement.lang = prevLang;
+    };
+  }, [language]);
+
+  const value = useMemo<SrvLanguageContextValue>(
+    () => ({
+      language,
+      strings: SRV_TRANSLATIONS[language],
+      setLanguage,
+    }),
+    [language, setLanguage]
+  );
+
+  return (
+    <SrvLanguageContext.Provider value={value}>
+      {children}
+    </SrvLanguageContext.Provider>
   );
 }
 
@@ -956,6 +1020,7 @@ export function ScrollProgress() {
 }
 
 function BrandLogo({ isSectionPage = false }: { isSectionPage?: boolean }) {
+  const { strings } = useSrvLanguage();
   const content = (
     <>
       <span className="grid h-10 w-10 place-items-center rounded-full border border-zari/60 bg-ink/40 font-deva text-lg text-zari-soft">
@@ -966,7 +1031,7 @@ function BrandLogo({ isSectionPage = false }: { isSectionPage?: boolean }) {
           {STORE.name}
         </span>
         <span className="hidden text-[10px] uppercase tracking-[.3em] text-white/55 sm:block">
-          Ethnic couture · {STORE.city}
+          {strings.brandSubtitle}
         </span>
       </span>
     </>
@@ -995,14 +1060,105 @@ function BrandLogo({ isSectionPage = false }: { isSectionPage?: boolean }) {
   );
 }
 
+const SRV_LANGUAGE_CODES: SrvLanguage[] = ["en", "hi", "mr"];
+
+function LanguageSelector({
+  onSelect,
+}: {
+  onSelect?: () => void;
+}) {
+  const { language, strings, setLanguage } = useSrvLanguage();
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div ref={menuRef} className="srv-lang-menu">
+      <button
+        type="button"
+        className="srv-lang-trigger"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        onClick={() => setOpen((prev) => !prev)}
+      >
+        <span>
+          {strings.language}: {SRV_LANGUAGE_LABELS[language]}
+        </span>
+        <span aria-hidden="true" style={{ fontSize: "10px", opacity: 0.75 }}>
+          {open ? "▲" : "▼"}
+        </span>
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -6, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.96 }}
+            transition={{ duration: 0.16 }}
+            className="srv-lang-dropdown"
+            role="menu"
+            aria-label={strings.selectLanguage}
+          >
+            {SRV_LANGUAGE_CODES.map((code) => (
+              <button
+                key={code}
+                type="button"
+                role="menuitem"
+                className={cn(
+                  "srv-lang-option",
+                  code === language && "is-active"
+                )}
+                onClick={() => {
+                  setLanguage(code);
+                  setOpen(false);
+                  onSelect?.();
+                }}
+              >
+                <span>{SRV_LANGUAGE_LABELS[code]}</span>
+                {code === language && <Icon name="check" size={14} />}
+              </button>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 export function Header({ isSectionPage = false }: { isSectionPage?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { openVisit } = useModal();
+  const { language, strings, setLanguage } = useSrvLanguage();
   const observedSection = useActiveSection(
     isSectionPage ? [] : NAV_LINKS.map((l) => l.id)
   );
   const activeSection = isSectionPage ? "collections" : observedSection;
+
+  const getNavLabel = (id: string, fallback: string) => {
+    if (id === "collections") return strings.nav.collections;
+    if (id === "story") return strings.nav.story;
+    if (id === "reviews") return strings.nav.reviews;
+    if (id === "visit") return strings.nav.visit;
+    return fallback;
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -1036,8 +1192,9 @@ export function Header({ isSectionPage = false }: { isSectionPage?: boolean }) {
           )}
         >
           <BrandLogo isSectionPage={isSectionPage} />
-          <ul className="hidden items-center gap-8 md:flex">
+          <ul className="hidden items-center gap-6 md:flex">
             {NAV_LINKS.map((link) => {
+              const linkLabel = getNavLabel(link.id, link.label);
               const linkClass = cn(
                 "relative py-1 text-sm tracking-wide transition-colors",
                 activeSection === link.id
@@ -1048,7 +1205,7 @@ export function Header({ isSectionPage = false }: { isSectionPage?: boolean }) {
                 <li key={link.id}>
                   {isSectionPage ? (
                     <Link to={`${BASE_PATH}#${link.id}`} className={linkClass}>
-                      {link.label}
+                      {linkLabel}
                       {activeSection === link.id && (
                         <motion.span
                           layoutId="navDot"
@@ -1058,7 +1215,7 @@ export function Header({ isSectionPage = false }: { isSectionPage?: boolean }) {
                     </Link>
                   ) : (
                     <a href={`#${link.id}`} className={linkClass}>
-                      {link.label}
+                      {linkLabel}
                       {activeSection === link.id && (
                         <motion.span
                           layoutId="navDot"
@@ -1073,15 +1230,20 @@ export function Header({ isSectionPage = false }: { isSectionPage?: boolean }) {
           </ul>
           <div className="flex items-center gap-2">
             <div className="hidden md:block">
+              <LanguageSelector />
+            </div>
+            <div className="hidden md:block">
               <ActionButton size="sm" onClick={() => openVisit("general")}>
-                <Icon name="calendar" size={14} /> Book a Visit
+                <Icon name="calendar" size={14} /> {strings.nav.bookVisit}
               </ActionButton>
             </div>
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
               className="grid h-10 w-10 place-items-center rounded-full border border-white/20 text-white md:hidden"
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-label={
+                menuOpen ? strings.nav.closeMenu : strings.nav.openMenu
+              }
               aria-expanded={menuOpen}
             >
               <Icon name={menuOpen ? "x" : "menu"} size={18} />
@@ -1099,38 +1261,64 @@ export function Header({ isSectionPage = false }: { isSectionPage?: boolean }) {
               className="mt-2 rounded-2xl border border-white/10 bg-ink/90 p-3 backdrop-blur-xl md:hidden"
             >
               <ul className="flex flex-col">
-                {NAV_LINKS.map((link) => (
-                  <li key={link.id}>
-                    {isSectionPage ? (
-                      <Link
-                        to={`${BASE_PATH}#${link.id}`}
-                        onClick={() => setMenuOpen(false)}
-                        className="flex items-center justify-between rounded-xl px-4 py-3.5 text-white/85 hover:bg-white/5"
-                      >
-                        {link.label}
-                        <Icon
-                          name="arrow-right"
-                          size={16}
-                          className="text-zari"
-                        />
-                      </Link>
-                    ) : (
-                      <a
-                        href={`#${link.id}`}
-                        onClick={() => setMenuOpen(false)}
-                        className="flex items-center justify-between rounded-xl px-4 py-3.5 text-white/85 hover:bg-white/5"
-                      >
-                        {link.label}
-                        <Icon
-                          name="arrow-right"
-                          size={16}
-                          className="text-zari"
-                        />
-                      </a>
-                    )}
-                  </li>
-                ))}
+                {NAV_LINKS.map((link) => {
+                  const linkLabel = getNavLabel(link.id, link.label);
+                  return (
+                    <li key={link.id}>
+                      {isSectionPage ? (
+                        <Link
+                          to={`${BASE_PATH}#${link.id}`}
+                          onClick={() => setMenuOpen(false)}
+                          className="flex items-center justify-between rounded-xl px-4 py-3.5 text-white/85 hover:bg-white/5"
+                        >
+                          {linkLabel}
+                          <Icon
+                            name="arrow-right"
+                            size={16}
+                            className="text-zari"
+                          />
+                        </Link>
+                      ) : (
+                        <a
+                          href={`#${link.id}`}
+                          onClick={() => setMenuOpen(false)}
+                          className="flex items-center justify-between rounded-xl px-4 py-3.5 text-white/85 hover:bg-white/5"
+                        >
+                          {linkLabel}
+                          <Icon
+                            name="arrow-right"
+                            size={16}
+                            className="text-zari"
+                          />
+                        </a>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
+              <div
+                className="srv-lang-mobile-pills"
+                role="group"
+                aria-label={strings.selectLanguage}
+              >
+                {SRV_LANGUAGE_CODES.map((code) => (
+                  <button
+                    key={code}
+                    type="button"
+                    aria-pressed={code === language}
+                    className={cn(
+                      "srv-lang-mobile-pill",
+                      code === language && "is-active"
+                    )}
+                    onClick={() => {
+                      setLanguage(code);
+                      setMenuOpen(false);
+                    }}
+                  >
+                    {SRV_LANGUAGE_LABELS[code]}
+                  </button>
+                ))}
+              </div>
               <ActionButton
                 className="mt-2 w-full"
                 onClick={() => {
@@ -1138,7 +1326,7 @@ export function Header({ isSectionPage = false }: { isSectionPage?: boolean }) {
                   openVisit("general");
                 }}
               >
-                <Icon name="calendar" size={16} /> Book a Store Visit
+                <Icon name="calendar" size={16} /> {strings.nav.bookStoreVisit}
               </ActionButton>
             </motion.div>
           )}
@@ -1149,6 +1337,7 @@ export function Header({ isSectionPage = false }: { isSectionPage?: boolean }) {
 }
 
 function NewsletterBand() {
+  const { strings } = useSrvLanguage();
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">(
     "idle"
@@ -1185,14 +1374,16 @@ function NewsletterBand() {
       <div className="mx-auto grid max-w-7xl items-center gap-8 px-5 py-14 md:grid-cols-2 md:px-8 md:py-16">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[.3em] text-zari-soft">
-            Festive & wedding season
+            {strings.newsletter.eyebrow}
           </p>
           <h3 className="mt-2 font-display text-4xl font-medium leading-[1.05] text-ivory md:text-5xl">
-            Festive previews, <em className="italic text-zari-soft">first.</em>
+            {strings.newsletter.title}{" "}
+            <em className="italic text-zari-soft">
+              {strings.newsletter.accent}
+            </em>
           </h3>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-white/65">
-            Be the first to see our Navratri, Diwali and wedding-season arrivals
-            — one occasional message, no spam.
+            {strings.newsletter.description}
           </p>
         </div>
 
@@ -1207,7 +1398,7 @@ function NewsletterBand() {
                 role="status"
               >
                 <Icon name="sparkles" size={22} className="text-zari" />{" "}
-                Dhanyavaad! You’re on the list.
+                {strings.newsletter.success}
               </motion.p>
             ) : (
               <motion.form
@@ -1219,7 +1410,9 @@ function NewsletterBand() {
                 className="flex flex-col gap-3 sm:flex-row"
               >
                 <label className="flex-1">
-                  <span className="sr-only">Email address</span>
+                  <span className="sr-only">
+                    {strings.newsletter.emailSrLabel}
+                  </span>
                   <input
                     type="email"
                     value={email}
@@ -1227,7 +1420,7 @@ function NewsletterBand() {
                       setEmail(e.target.value);
                       if (state === "error") setState("idle");
                     }}
-                    placeholder="you@example.com"
+                    placeholder={strings.newsletter.placeholder}
                     autoComplete="email"
                     aria-invalid={state === "error"}
                     className="w-full rounded-full border border-white/20 bg-white/10 px-6 py-4 text-sm text-white outline-none backdrop-blur placeholder:text-white/40 focus:border-zari focus:ring-2 focus:ring-zari/30"
@@ -1239,14 +1432,14 @@ function NewsletterBand() {
                   disabled={state === "busy"}
                   className="disabled:opacity-60"
                 >
-                  Notify me <Icon name="send" size={16} />
+                  {strings.newsletter.notifyMe} <Icon name="send" size={16} />
                 </ActionButton>
               </motion.form>
             )}
           </AnimatePresence>
           {state === "error" && (
             <p className="mt-2 pl-2 text-xs text-rose-300">
-              Please enter a valid email address.
+              {strings.newsletter.error}
             </p>
           )}
         </div>
@@ -1256,6 +1449,7 @@ function NewsletterBand() {
 }
 
 export function Footer({ isSectionPage = false }: { isSectionPage?: boolean }) {
+  const { strings } = useSrvLanguage();
   const socialLinks: Array<{ name: IconName; href: string; label: string }> = [
     { name: "instagram", href: STORE.socials.instagram, label: "Instagram" },
     { name: "facebook", href: STORE.socials.facebook, label: "Facebook" },
@@ -1265,6 +1459,14 @@ export function Footer({ isSectionPage = false }: { isSectionPage?: boolean }) {
       label: "WhatsApp",
     },
   ];
+
+  const getFooterLinkLabel = (href: string, fallback: string) => {
+    if (href === "#collections") return strings.nav.collections;
+    if (href === "#story") return strings.nav.story;
+    if (href === "#reviews") return strings.nav.reviews;
+    if (href === "#visit") return strings.nav.visit;
+    return fallback;
+  };
 
   return (
     <footer className="bg-ink text-white/70">
@@ -1300,8 +1502,7 @@ export function Footer({ isSectionPage = false }: { isSectionPage?: boolean }) {
             </a>
           )}
           <p className="mt-5 max-w-xs text-sm leading-relaxed">
-            {STORE.tagline}. All 10 departments — all under one roof in{" "}
-            {STORE.city}.
+            {strings.footer.tagline}
           </p>
           <div className="mt-6 flex gap-3">
             {socialLinks.map((item) => (
@@ -1321,7 +1522,7 @@ export function Footer({ isSectionPage = false }: { isSectionPage?: boolean }) {
 
         <nav aria-label="Footer">
           <h4 className="mb-4 text-[11px] font-semibold uppercase tracking-[.26em] text-zari-soft">
-            Explore
+            {strings.footer.explore}
           </h4>
           <ul className="space-y-3 text-sm">
             {FOOTER_LINKS.map((link) => (
@@ -1331,14 +1532,14 @@ export function Footer({ isSectionPage = false }: { isSectionPage?: boolean }) {
                     to={`${BASE_PATH}${link.href}`}
                     className="transition hover:text-zari-soft"
                   >
-                    {link.label}
+                    {getFooterLinkLabel(link.href, link.label)}
                   </Link>
                 ) : (
                   <a
                     href={link.href}
                     className="transition hover:text-zari-soft"
                   >
-                    {link.label}
+                    {getFooterLinkLabel(link.href, link.label)}
                   </a>
                 )}
               </li>
@@ -1348,7 +1549,7 @@ export function Footer({ isSectionPage = false }: { isSectionPage?: boolean }) {
 
         <div>
           <h4 className="mb-4 text-[11px] font-semibold uppercase tracking-[.26em] text-zari-soft">
-            Sections
+            {strings.footer.sections}
           </h4>
           <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
             {SECTIONS.map((section) => (
@@ -1357,7 +1558,7 @@ export function Footer({ isSectionPage = false }: { isSectionPage?: boolean }) {
                   to={`${BASE_PATH}/collections/${section.id}`}
                   className="transition hover:text-zari-soft"
                 >
-                  {section.label}
+                  {strings.sections[section.id]?.label ?? section.label}
                 </Link>
               </li>
             ))}
@@ -1366,7 +1567,7 @@ export function Footer({ isSectionPage = false }: { isSectionPage?: boolean }) {
 
         <div>
           <h4 className="mb-4 text-[11px] font-semibold uppercase tracking-[.26em] text-zari-soft">
-            Get in touch
+            {strings.footer.getInTouch}
           </h4>
           <address className="space-y-1 text-sm not-italic">
             {STORE.address.map((line) => (
@@ -1395,8 +1596,8 @@ export function Footer({ isSectionPage = false }: { isSectionPage?: boolean }) {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-5 py-6 text-xs md:flex-row md:px-8">
           <p>
-            © {new Date().getFullYear()} {STORE.name}, {STORE.city}. All rights
-            reserved.
+            © {new Date().getFullYear()} {STORE.name}, {STORE.city}.{" "}
+            {strings.footer.allRightsReserved}
           </p>
           <a
             href="https://knectaa.com"
@@ -1408,7 +1609,7 @@ export function Footer({ isSectionPage = false }: { isSectionPage?: boolean }) {
               K
             </span>
             <span>
-              Powered by{" "}
+              {strings.footer.poweredBy}{" "}
               <strong className="font-semibold text-ivory transition group-hover:text-zari-soft">
                 Knectaa
               </strong>
@@ -1421,7 +1622,7 @@ export function Footer({ isSectionPage = false }: { isSectionPage?: boolean }) {
 }
 
 export function FloatingActions({ delayMs = 2600 }: { delayMs?: number }) {
-  const { openCatalog } = useModal();
+  const { strings } = useSrvLanguage();
   const [visible, setVisible] = useState(delayMs === 0);
   const [expanded, setExpanded] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -1462,8 +1663,22 @@ export function FloatingActions({ delayMs = 2600 }: { delayMs?: number }) {
     tone: string;
   }> = [
     {
+      key: "fb",
+      label: strings.floating.facebook,
+      icon: "facebook",
+      href: STORE.socials.facebook,
+      tone: "bg-[#1877F2] text-white",
+    },
+    {
+      key: "ig",
+      label: strings.floating.instagram,
+      icon: "instagram",
+      href: STORE.socials.instagram,
+      tone: "bg-[linear-gradient(45deg,#f58529,#dd2a7b_55%,#8134af)] text-white",
+    },
+    {
       key: "wa",
-      label: "WhatsApp us",
+      label: strings.floating.whatsapp,
       icon: "whatsapp",
       href: getWhatsAppUrl(
         "Namaste! I would like to know more about your collections."
@@ -1471,25 +1686,11 @@ export function FloatingActions({ delayMs = 2600 }: { delayMs?: number }) {
       tone: "bg-[#25D366] text-white",
     },
     {
-      key: "call",
-      label: "Call the store",
-      icon: "phone",
-      href: `tel:${STORE.phoneTel}`,
+      key: "save-contact",
+      label: strings.floating.saveContact,
+      icon: "user-plus",
+      onClick: downloadStoreContactVCard,
       tone: "bg-peacock text-white",
-    },
-    {
-      key: "cat",
-      label: "Product catalogue",
-      icon: "catalog",
-      onClick: () => openCatalog("all"),
-      tone: "bg-zari text-ink",
-    },
-    {
-      key: "ig",
-      label: "Instagram",
-      icon: "instagram",
-      href: STORE.socials.instagram,
-      tone: "bg-[linear-gradient(45deg,#f58529,#dd2a7b_55%,#8134af)] text-white",
     },
   ];
 
@@ -1578,7 +1779,11 @@ export function FloatingActions({ delayMs = 2600 }: { delayMs?: number }) {
         whileTap={{ scale: 0.92 }}
         onClick={() => setExpanded((prev) => !prev)}
         aria-expanded={expanded}
-        aria-label={expanded ? "Close quick actions" : "Open quick actions"}
+        aria-label={
+          expanded
+            ? strings.floating.closeQuickActions
+            : strings.floating.openQuickActions
+        }
         className="relative grid h-16 w-16 place-items-center rounded-full bg-[linear-gradient(135deg,#f1d68b,#d9a93f_55%,#b98a2a)] text-ink shadow-[0_18px_40px_-8px_rgba(217,169,63,.7)] ring-2 ring-white/70"
       >
         {!expanded && (
@@ -1730,6 +1935,7 @@ function QuickViewModal({
   isTop: boolean;
 }) {
   const { openVisit } = useModal();
+  const { strings } = useSrvLanguage();
   const [photoIndex, setPhotoIndex] = useState(0);
   const [colorIndex, setColorIndex] = useState(0);
   const [zoomed, setZoomed] = useState(false);
@@ -1743,9 +1949,14 @@ function QuickViewModal({
     [product]
   );
   const hasPhotos = photos.length > 0;
-  const sectionLabel = getSectionLabel(product.category);
+  const sectionLabel =
+    strings.sections[product.category]?.label ?? getSectionLabel(product.category);
   const eyebrowLabel = product.subGroup
-    ? `${sectionLabel} · ${product.subGroup === "boys" ? "Boy's" : "Girl's"}`
+    ? `${sectionLabel} · ${
+        product.subGroup === "boys"
+          ? strings.sectionPage.boysWear
+          : strings.sectionPage.girlsWear
+      }`
     : sectionLabel;
 
   const previewProduct = useMemo(() => {
@@ -1802,7 +2013,7 @@ function QuickViewModal({
             )}
             <span className="pointer-events-none absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-ink/70 px-3 py-1.5 text-[11px] text-white/85 backdrop-blur">
               <Icon name="expand" size={13} />{" "}
-              {zoomed ? "Tap to reset" : "Tap to zoom"}
+              {zoomed ? strings.modals.tapToReset : strings.modals.tapToZoom}
             </span>
           </div>
 
@@ -1847,7 +2058,7 @@ function QuickViewModal({
               {formatINR(product.price)}
             </p>
             <p className="mt-1 text-xs text-ink/50">
-              Indicative price · final price confirmed in store
+              {strings.modals.quickViewPriceNote}
             </p>
           </div>
 
@@ -1855,7 +2066,7 @@ function QuickViewModal({
             <Icon name="gem" size={18} className="mt-0.5 shrink-0 text-maroon" />
             <span>
               <span className="block text-[10px] font-semibold uppercase tracking-[.22em] text-ink/50">
-                Fabric & work
+                {strings.modals.fabricAndWork}
               </span>
               {product.fabric}
             </span>
@@ -1882,7 +2093,9 @@ function QuickViewModal({
           {product.colors?.length > 1 && (
             <div>
               <p className="mb-2.5 text-[10px] font-semibold uppercase tracking-[.22em] text-ink/50">
-                {hasPhotos ? "Also available in" : "Colour preview"}
+                {hasPhotos
+                  ? strings.modals.alsoAvailableIn
+                  : strings.modals.colourPreview}
               </p>
               <div className="flex gap-3">
                 {product.colors.map((color, i) => (
@@ -1909,7 +2122,8 @@ function QuickViewModal({
             href={`tel:${STORE.phoneTel}`}
             className="inline-flex items-center gap-2 self-start text-sm text-ink/60 hover:text-maroon"
           >
-            <Icon name="phone" size={15} /> Prefer to talk? {STORE.phoneDisplay}
+            <Icon name="phone" size={15} /> {strings.modals.preferToTalk}{" "}
+            {STORE.phoneDisplay}
           </a>
 
           <div className="sticky bottom-0 z-10 -mx-6 mt-auto grid grid-cols-2 gap-3 border-t border-ink/10 bg-ivory/95 px-6 pb-5 pt-4 backdrop-blur md:-mx-9 md:px-9">
@@ -1922,8 +2136,10 @@ function QuickViewModal({
               rel="noopener noreferrer"
             >
               <Icon name="whatsapp" size={18} />
-              <span className="sm:hidden">WhatsApp</span>
-              <span className="hidden sm:inline">Inquire on WhatsApp</span>
+              <span className="sm:hidden">{strings.modals.whatsappShort}</span>
+              <span className="hidden sm:inline">
+                {strings.modals.inquireOnWhatsApp}
+              </span>
             </ActionButton>
             <ActionButton
               variant="outline"
@@ -1931,8 +2147,12 @@ function QuickViewModal({
               onClick={() => openVisit(product.category)}
             >
               <Icon name="calendar" size={17} />
-              <span className="sm:hidden">Visit store</span>
-              <span className="hidden sm:inline">View in store</span>
+              <span className="sm:hidden">
+                {strings.modals.visitStoreShort}
+              </span>
+              <span className="hidden sm:inline">
+                {strings.modals.viewInStore}
+              </span>
             </ActionButton>
           </div>
         </div>
@@ -1949,6 +2169,7 @@ function CatalogueDrawer({
   isTop: boolean;
 }) {
   const { openQuickView, catalogInitialSection } = useModal();
+  const { strings } = useSrvLanguage();
   const [query, setQuery] = useState("");
   const [sectionFilter, setSectionFilter] = useState<"all" | SectionId>(
     catalogInitialSection
@@ -1970,20 +2191,20 @@ function CatalogueDrawer({
 
   return (
     <ModalShell
-      label="Product catalogue"
+      label={strings.modals.catalogueLabel}
       onClose={onClose}
       isTop={isTop}
       variant="drawer"
     >
       <div className="border-b border-ink/10 bg-ivory px-6 pb-5 pt-6 md:px-8">
         <p className="text-[11px] font-semibold uppercase tracking-[.28em] text-maroon">
-          All {SECTIONS.length} sections
+          {strings.modals.allSectionsCount}
         </p>
         <h3 className="mt-1 font-display text-4xl font-medium">
-          Product Catalogue
+          {strings.modals.catalogueTitle}
         </h3>
         <label className="relative mt-5 block">
-          <span className="sr-only">Search the catalogue</span>
+          <span className="sr-only">{strings.modals.catalogueLabel}</span>
           <Icon
             name="search"
             size={18}
@@ -1993,12 +2214,18 @@ function CatalogueDrawer({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search saree, kurti, Raymond, frock, hoodie…"
+            placeholder={strings.modals.searchPlaceholder}
             className="w-full rounded-full border border-ink/15 bg-white py-3 pl-11 pr-4 text-sm outline-none transition focus:border-zari focus:ring-2 focus:ring-zari/30"
           />
         </label>
         <div className="no-scrollbar -mx-6 mt-4 flex gap-2 overflow-x-auto px-6 md:-mx-8 md:px-8">
-          {[{ id: "all" as const, label: "All" }, ...SECTIONS].map((item) => (
+          {[
+            { id: "all" as const, label: strings.modals.allFilter },
+            ...SECTIONS.map((s) => ({
+              id: s.id,
+              label: strings.sections[s.id]?.label ?? s.label,
+            })),
+          ].map((item) => (
             <button
               key={item.id}
               type="button"
@@ -2019,7 +2246,10 @@ function CatalogueDrawer({
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-6 md:px-8">
         <p className="mb-4 text-xs text-ink/50" aria-live="polite">
-          {filtered.length} {filtered.length === 1 ? "variety" : "varieties"}
+          {filtered.length}{" "}
+          {filtered.length === 1
+            ? strings.collections.variety
+            : strings.collections.varieties}
         </p>
 
         {filtered.length > 0 ? (
@@ -2038,7 +2268,8 @@ function CatalogueDrawer({
                     />
                   </span>
                   <span className="mt-2.5 block text-[10px] font-semibold uppercase tracking-[.2em] text-ink/45">
-                    {getSectionLabel(product.category)}
+                    {strings.sections[product.category]?.label ??
+                      getSectionLabel(product.category)}
                   </span>
                   <span className="mt-0.5 block font-display text-lg leading-tight">
                     {product.name}
@@ -2052,9 +2283,11 @@ function CatalogueDrawer({
           </ul>
         ) : (
           <div className="py-16 text-center text-ink/60">
-            <p className="font-display text-2xl">Nothing matches “{query}”.</p>
+            <p className="font-display text-2xl">
+              {strings.modals.noMatchesPrefix} “{query}”.
+            </p>
             <p className="mt-2 text-sm">
-              Ask us on WhatsApp — we may have it in store.
+              {strings.sectionPage.noMatchesHint}
             </p>
           </div>
         )}
@@ -2071,8 +2304,7 @@ function CatalogueDrawer({
           target="_blank"
           rel="noopener noreferrer"
         >
-          <Icon name="whatsapp" size={18} /> Can’t decide? Ask our stylist on
-          WhatsApp
+          <Icon name="whatsapp" size={18} /> {strings.modals.askStylistWhatsApp}
         </ActionButton>
       </div>
     </ModalShell>
@@ -2091,6 +2323,7 @@ function BookVisitModal({
   onClose: () => void;
   isTop: boolean;
 }) {
+  const { strings } = useSrvLanguage();
   const [form, setForm] = useState({
     name: "",
     phone: "",
@@ -2120,20 +2353,24 @@ function BookVisitModal({
     };
 
   const interestLabel =
-    VISIT_INTERESTS.find((i) => i.id === form.interest)?.label ?? "Not sure yet";
+    form.interest === "general"
+      ? strings.modals.notSureYet
+      : strings.sections[form.interest as SectionId]?.label ??
+        VISIT_INTERESTS.find((i) => i.id === form.interest)?.label ??
+        strings.modals.notSureYet;
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const nextErrors: Partial<Record<string, string>> = {};
     if (form.name.trim().length < 2) {
-      nextErrors.name = "Please enter your name.";
+      nextErrors.name = strings.modals.errName;
     }
     const cleanPhone = normalizeIndianPhone(form.phone);
     if (!cleanPhone) {
-      nextErrors.phone = "Enter a valid 10-digit mobile number.";
+      nextErrors.phone = strings.modals.errPhone;
     }
     if (!form.date || form.date < getTodayISO()) {
-      nextErrors.date = "Pick today or a later date.";
+      nextErrors.date = strings.modals.errDate;
     }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
@@ -2161,7 +2398,7 @@ function BookVisitModal({
 
   return (
     <ModalShell
-      label="Book a store visit"
+      label={strings.nav.bookStoreVisit}
       onClose={onClose}
       isTop={isTop}
       className="md:max-w-2xl"
@@ -2172,14 +2409,16 @@ function BookVisitModal({
           <div className="absolute -right-10 -top-10 -z-10 h-44 w-44 rounded-full border border-zari/30" />
           <div className="absolute -right-2 -top-2 -z-10 h-24 w-24 rounded-full border border-zari/20" />
           <p className="text-[11px] font-semibold uppercase tracking-[.3em] text-zari-soft">
-            Personal appointment
+            {strings.modals.bookAppointmentEyebrow}
           </p>
           <h3 className="mt-2 font-display text-4xl font-medium leading-[1.05] md:text-5xl">
-            Book a <em className="italic text-zari-soft">store visit</em>
+            {strings.modals.bookTitle}{" "}
+            <em className="italic text-zari-soft">
+              {strings.modals.bookAccent}
+            </em>
           </h3>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-white/65">
-            Tell us when you’re coming and what you’re looking for — we’ll keep
-            trial rooms and the right pieces ready.
+            {strings.modals.bookSubtitle}
           </p>
         </div>
 
@@ -2189,12 +2428,14 @@ function BookVisitModal({
               <Icon name="check" size={30} strokeWidth={2.2} />
             </span>
             <h4 className="mt-5 font-display text-3xl">
-              One last step, {form.name.trim().split(" ")[0]}!
+              {strings.modals.oneLastStep} {form.name.trim().split(" ")[0]}!
             </h4>
             <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-ink/65">
-              Send your details on WhatsApp so our team can confirm your slot for{" "}
+              {strings.modals.confirmWhatsAppHint}{" "}
               <strong>{formatDateShort(form.date)}</strong>,{" "}
-              {form.slot.toLowerCase()}.
+              {strings.modals.slots[VISIT_SLOTS.indexOf(form.slot)] ??
+                form.slot.toLowerCase()}
+              .
             </p>
             <div className="mx-auto mt-7 flex max-w-sm flex-col gap-3">
               <ActionButton
@@ -2205,10 +2446,11 @@ function BookVisitModal({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Icon name="whatsapp" size={19} /> Confirm on WhatsApp
+                <Icon name="whatsapp" size={19} />{" "}
+                {strings.modals.confirmOnWhatsApp}
               </ActionButton>
               <ActionButton variant="outline" onClick={onClose}>
-                Done
+                {strings.modals.done}
               </ActionButton>
             </div>
           </div>
@@ -2221,7 +2463,7 @@ function BookVisitModal({
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="block">
                 <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[.16em] text-ink/55">
-                  Your name
+                  {strings.modals.yourName}
                 </span>
                 <input
                   className={cn(
@@ -2231,7 +2473,7 @@ function BookVisitModal({
                   value={form.name}
                   onChange={handleFieldChange("name")}
                   autoComplete="name"
-                  placeholder="e.g. Priya Deshmukh"
+                  placeholder={strings.modals.namePlaceholder}
                   aria-invalid={Boolean(errors.name)}
                 />
                 {errors.name && (
@@ -2242,7 +2484,7 @@ function BookVisitModal({
               </label>
               <label className="block">
                 <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[.16em] text-ink/55">
-                  Mobile number
+                  {strings.modals.mobileNumber}
                 </span>
                 <input
                   className={cn(
@@ -2268,7 +2510,7 @@ function BookVisitModal({
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="block">
                 <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[.16em] text-ink/55">
-                  Preferred date
+                  {strings.modals.preferredDate}
                 </span>
                 <input
                   className={cn(
@@ -2289,10 +2531,10 @@ function BookVisitModal({
               </label>
               <fieldset>
                 <legend className="mb-1.5 block text-xs font-semibold uppercase tracking-[.16em] text-ink/55">
-                  Time of day
+                  {strings.modals.timeOfDay}
                 </legend>
                 <div className="grid grid-cols-3 gap-2">
-                  {VISIT_SLOTS.map((slot) => (
+                  {VISIT_SLOTS.map((slot, idx) => (
                     <button
                       key={slot}
                       type="button"
@@ -2305,7 +2547,7 @@ function BookVisitModal({
                           : "border-ink/15 bg-white text-ink/70 hover:border-ink/40"
                       )}
                     >
-                      {slot}
+                      {strings.modals.slots[idx] ?? slot}
                     </button>
                   ))}
                 </div>
@@ -2314,7 +2556,7 @@ function BookVisitModal({
 
             <label className="block">
               <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[.16em] text-ink/55">
-                I’m looking for
+                {strings.modals.lookingFor}
               </span>
               <select
                 className={cn(INPUT_BASE, "border-ink/15")}
@@ -2323,7 +2565,10 @@ function BookVisitModal({
               >
                 {VISIT_INTERESTS.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.label}
+                    {item.id === "general"
+                      ? strings.modals.notSureYet
+                      : strings.sections[item.id as SectionId]?.label ??
+                        item.label}
                   </option>
                 ))}
               </select>
@@ -2331,16 +2576,16 @@ function BookVisitModal({
 
             <label className="block">
               <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[.16em] text-ink/55">
-                Anything we should know?{" "}
+                {strings.modals.anythingElse}{" "}
                 <span className="font-normal normal-case tracking-normal text-ink/40">
-                  (optional)
+                  {strings.modals.optional}
                 </span>
               </span>
               <textarea
                 className={cn(INPUT_BASE, "min-h-[84px] resize-y border-ink/15")}
                 value={form.note}
                 onChange={handleFieldChange("note")}
-                placeholder="Occasion, budget, number of people coming…"
+                placeholder={strings.modals.notePlaceholder}
               />
             </label>
 
@@ -2351,16 +2596,17 @@ function BookVisitModal({
               className="w-full disabled:opacity-60"
             >
               {saving ? (
-                "Saving…"
+                strings.modals.saving
               ) : (
                 <>
-                  Request my visit <Icon name="arrow-right" size={18} />
+                  {strings.modals.requestMyVisit}{" "}
+                  <Icon name="arrow-right" size={18} />
                 </>
               )}
             </ActionButton>
             <p className="text-center text-xs text-ink/45">
-              {PRODUCTS.length}+ varieties across {SECTIONS.length} sections ·{" "}
-              {STORE.hoursNote}
+              {PRODUCTS.length}+ {strings.collections.varieties} ·{" "}
+              {strings.visit.hoursNote}
             </p>
           </form>
         )}
