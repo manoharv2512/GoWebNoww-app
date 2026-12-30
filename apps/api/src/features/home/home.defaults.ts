@@ -16,8 +16,8 @@ export const DEFAULT_PRICING_PLANS: PricingPlanDto[] = [
   {
     name: "Silver",
     tagline: "Online pehchaan banayein",
-    monthly: 999,
-    annual: 799,
+    monthly: 7320,
+    annual: 3660,
     features: [
       "Digital presence mini-website",
       "1 dynamic QR code",
@@ -28,8 +28,8 @@ export const DEFAULT_PRICING_PLANS: PricingPlanDto[] = [
   {
     name: "Gold",
     tagline: "Pehchaan bhi, payment bhi",
-    monthly: 2499,
-    annual: 1999,
+    monthly: 12000,
+    annual: 5999,
     featured: true,
     features: [
       "Everything in Silver",
@@ -42,8 +42,8 @@ export const DEFAULT_PRICING_PLANS: PricingPlanDto[] = [
   {
     name: "Platinum",
     tagline: "Poora shop OS",
-    monthly: 4999,
-    annual: 3999,
+    monthly: 19999,
+    annual: 9999,
     features: [
       "Everything in Gold",
       "Smart NFC standee & tap display",

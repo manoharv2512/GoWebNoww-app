@@ -82,8 +82,8 @@ export const openApiSpec = {
         properties: {
           name: { type: "string", example: "Gold" },
           tagline: { type: "string", example: "Pehchaan bhi, payment bhi" },
-          monthly: { type: "integer", example: 2499 },
-          annual: { type: "integer", example: 1999 },
+          monthly: { type: "integer", example: 12000, description: "Original annual price (strikethrough)" },
+          annual: { type: "integer", example: 5999, description: "Discounted annual offer price" },
           featured: { type: "boolean", example: true },
           features: {
             type: "array",

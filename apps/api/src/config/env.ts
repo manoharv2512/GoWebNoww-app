@@ -6,12 +6,27 @@ import { z } from "zod";
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
 const apiRoot = resolve(currentDir, "../..");
+const appEnv =
+  process.env.APP_ENV ||
+  (process.env.NODE_ENV === "production" ? "production" : "development");
+const modeEnvPath = resolve(apiRoot, `.env.${appEnv}`);
 const envPath = resolve(apiRoot, ".env");
 const exampleEnvPath = resolve(apiRoot, ".env.example");
 
+// Load order (existing process.env values always win):
+// 1. apps/api/.env.development or apps/api/.env.production
+// 2. apps/api/.env (keeps Hostinger & legacy single-file setup working)
+// 3. apps/api/.env.example (non-production fallback)
+if (existsSync(modeEnvPath)) {
+  config({ path: modeEnvPath });
+}
 if (existsSync(envPath)) {
   config({ path: envPath });
-} else if (process.env.NODE_ENV !== "production" && existsSync(exampleEnvPath)) {
+} else if (
+  !existsSync(modeEnvPath) &&
+  process.env.NODE_ENV !== "production" &&
+  existsSync(exampleEnvPath)
+) {
   config({ path: exampleEnvPath });
 }
 

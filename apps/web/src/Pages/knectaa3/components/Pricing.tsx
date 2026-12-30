@@ -88,8 +88,8 @@ const defaultPlans: DisplayPlan[] = [
 
 function toDisplayPlan(plan: PricingPlanDto): DisplayPlan {
   const id = plan.name.toLowerCase().trim();
-  const originalPrice = plan.monthly * 12;
-  const price = plan.annual * 12;
+  const originalPrice = plan.monthly;
+  const price = plan.annual;
   const discountPct =
     originalPrice > 0 && price < originalPrice
       ? Math.round(((originalPrice - price) / originalPrice) * 100)

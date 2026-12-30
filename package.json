@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "npm run dev:web",
     "dev:web": "npm run dev -w @gowebnow/web",
-    "dev:api": "npm run dev -w @gowebnow/api",
+    "dev:api": "node scripts/run-with-env.mjs development npm run dev -w @gowebnow/api",
     "build": "npm run build:shared && npm run build:web && npm run build:api",
     "build:shared": "npm run build -w @gowebnow/shared",
     "build:web": "npm run build -w @gowebnow/web",
@@ -23,7 +23,13 @@
     "db:migrate": "npm run db:migrate -w @gowebnow/api",
     "db:deploy": "npm run db:deploy -w @gowebnow/api",
     "db:seed": "npm run db:seed -w @gowebnow/api",
-    "db:studio": "npm run db:studio -w @gowebnow/api"
+    "db:studio": "npm run db:studio -w @gowebnow/api",
+    "db:migrate:dev": "node scripts/run-with-env.mjs development npm run db:migrate -w @gowebnow/api",
+    "db:seed:dev": "node scripts/run-with-env.mjs development npm run db:seed -w @gowebnow/api",
+    "db:studio:dev": "node scripts/run-with-env.mjs development npm run db:studio -w @gowebnow/api",
+    "db:deploy:prod": "node scripts/run-with-env.mjs production npm run db:deploy -w @gowebnow/api",
+    "db:seed:prod": "node scripts/run-with-env.mjs production npm run db:seed -w @gowebnow/api",
+    "db:studio:prod": "node scripts/run-with-env.mjs production npm run db:studio -w @gowebnow/api"
   },
   "dependencies": {
     "@tabler/icons-react": "^3.41.1",
